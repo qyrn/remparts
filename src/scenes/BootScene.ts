@@ -1,6 +1,7 @@
 import Phaser from "phaser";
-import { registerCharacterTextures } from "../art/characterArt";
+import { registerEnemyTextures } from "../art/enemyArt";
 import { registerPropTextures } from "../art/propArt";
+import { registerSoldierTextures } from "../art/soldierArt";
 import { registerTerrainTexture } from "../art/terrainArt";
 import { registerTowerTextures } from "../art/towerArt";
 import { LEVELS } from "../config/levels";
@@ -13,7 +14,8 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     registerTowerTextures(this);
-    registerCharacterTextures(this);
+    registerEnemyTextures(this);
+    registerSoldierTextures(this);
     registerPropTextures(this);
     for (const level of LEVELS) {
       registerTerrainTexture(this, level);

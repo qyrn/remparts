@@ -17,7 +17,8 @@ import { PALETTE } from "./palette";
 import { TEXTURE_KEYS } from "./textureKeys";
 
 const CANVAS_WIDTH = 96;
-const CANVAS_HEIGHT = 112;
+const HEADROOM = 28;
+const CANVAS_HEIGHT = 112 + HEADROOM;
 const CENTER_X = 48;
 const BASE_Y = 100;
 
@@ -243,16 +244,243 @@ const TOWER_PAINTERS: Record<TowerKind, (painter: Painter, levelIndex: number) =
   barracks: drawBarracks,
 };
 
+function archerTop(levelIndex: number): number {
+  return BASE_Y - 8 - (42 + levelIndex * 8);
+}
+
+function mageTop(levelIndex: number): number {
+  return BASE_Y - 8 - (44 + levelIndex * 8);
+}
+
+function cannonTop(levelIndex: number): number {
+  return BASE_Y - 8 - (30 + levelIndex * 4);
+}
+
+function drawSylvanRangers(painter: Painter) {
+  drawArcherTower(painter, 2);
+  const top = archerTop(2);
+  polygon(
+    painter,
+    [
+      { x: 10, y: top - 4 },
+      { x: 86, y: top - 4 },
+      { x: CENTER_X, y: top - 34 },
+    ],
+    PALETTE.leafDark,
+  );
+  fillShape(
+    painter,
+    [
+      { x: CENTER_X + 2, y: top - 30 },
+      { x: 84, y: top - 6 },
+      { x: 60, y: top - 6 },
+    ],
+    PALETTE.leaf,
+  );
+  pennant(painter, CENTER_X, top - 58, PALETTE.leafLight);
+}
+
+function drawCrossbowmen(painter: Painter) {
+  drawArcherTower(painter, 2);
+  const top = archerTop(2);
+  rect(painter, 26, top - 16, 44, 6, PALETTE.woodDark);
+  painter.lineStyle(4, PALETTE.outline, 1);
+  painter.beginPath();
+  painter.arc(70, top - 13, 16, -Math.PI / 2, Math.PI / 2, false);
+  painter.strokePath();
+  painter.lineStyle(2, PALETTE.ironLight, 1);
+  painter.beginPath();
+  painter.arc(70, top - 13, 16, -Math.PI / 2, Math.PI / 2, false);
+  painter.strokePath();
+  painter.lineStyle(1.5, PALETTE.cloth, 1);
+  painter.lineBetween(70, top - 29, 70, top + 3);
+}
+
+function drawMageRoof(painter: Painter, top: number, light: number, dark: number) {
+  const roofTip = top - 44;
+  polygon(
+    painter,
+    [
+      { x: 20, y: top + 2 },
+      { x: 76, y: top + 2 },
+      { x: CENTER_X, y: roofTip },
+    ],
+    light,
+  );
+  fillShape(
+    painter,
+    [
+      { x: CENTER_X + 2, y: roofTip + 6 },
+      { x: 73, y: top },
+      { x: 56, y: top },
+    ],
+    dark,
+  );
+  return roofTip;
+}
+
+function drawFrostMage(painter: Painter) {
+  drawMageTower(painter, 2);
+  const top = mageTop(2);
+  const roofTip = drawMageRoof(painter, top, PALETTE.arcane, PALETTE.royalBlue);
+  for (const icicleX of [26, 36, 46, 56, 66]) {
+    polygon(
+      painter,
+      [
+        { x: icicleX - 3, y: top + 2 },
+        { x: icicleX + 3, y: top + 2 },
+        { x: icicleX, y: top + 12 },
+      ],
+      PALETTE.white,
+    );
+  }
+  painter.fillStyle(PALETTE.white, 0.4);
+  painter.fillCircle(CENTER_X, roofTip - 8, 12);
+  polygon(
+    painter,
+    [
+      { x: CENTER_X, y: roofTip - 22 },
+      { x: CENTER_X + 6, y: roofTip - 8 },
+      { x: CENTER_X, y: roofTip + 2 },
+      { x: CENTER_X - 6, y: roofTip - 8 },
+    ],
+    PALETTE.white,
+  );
+}
+
+function drawStormCaller(painter: Painter) {
+  drawMageTower(painter, 2);
+  const top = mageTop(2);
+  const roofTip = drawMageRoof(painter, top, PALETTE.arcaneDeep, PALETTE.arcaneDark);
+  polygon(
+    painter,
+    [
+      { x: 44, y: top - 30 },
+      { x: 54, y: top - 30 },
+      { x: 48, y: top - 18 },
+      { x: 56, y: top - 18 },
+      { x: 42, y: top },
+      { x: 46, y: top - 13 },
+      { x: 40, y: top - 13 },
+    ],
+    PALETTE.gold,
+  );
+  painter.fillStyle(PALETTE.gold, 0.35);
+  painter.fillCircle(CENTER_X, roofTip - 8, 13);
+  ellipse(painter, CENTER_X, roofTip - 8, 14, 14, PALETTE.gold);
+}
+
+function drawRunicMortar(painter: Painter) {
+  foundation(painter);
+  const bottom = BASE_Y - 8;
+  const top = cannonTop(2);
+  cylinder(painter, CENTER_X, bottom, 72, bottom - top, PALETTE.stoneLight, PALETTE.stoneDark);
+  stoneCourses(painter, CENTER_X, bottom, 72, bottom - top, 10);
+  painter.fillStyle(PALETTE.arcane, 0.4);
+  painter.fillCircle(CENTER_X - 6, top + 20, 9);
+  polygon(
+    painter,
+    [
+      { x: CENTER_X - 6, y: top + 13 },
+      { x: CENTER_X - 1, y: top + 20 },
+      { x: CENTER_X - 6, y: top + 27 },
+      { x: CENTER_X - 11, y: top + 20 },
+    ],
+    PALETTE.arcane,
+  );
+  cylinder(painter, CENTER_X, top + 2, 46, 16, PALETTE.iron, PALETTE.outline);
+  ellipse(painter, CENTER_X, top - 14, 46, 16, PALETTE.ironLight);
+  painter.fillStyle(PALETTE.outline, 1);
+  painter.fillEllipse(CENTER_X, top - 14, 32, 10);
+}
+
+function drawGrapeshotBattery(painter: Painter) {
+  drawCannonTower(painter, 2);
+  const top = cannonTop(2);
+  for (const offsetY of [-14, 6]) {
+    polygon(
+      painter,
+      [
+        { x: 30, y: top + offsetY - 4 },
+        { x: 64, y: top + offsetY - 16 },
+        { x: 64, y: top + offsetY - 8 },
+        { x: 30, y: top + offsetY + 4 },
+      ],
+      PALETTE.iron,
+    );
+  }
+  rect(painter, 14, top + 8, 68, 5, PALETTE.gold);
+}
+
+function drawBarracksRoof(painter: Painter, color: number, lineColor: number) {
+  polygon(
+    painter,
+    [
+      { x: 12, y: 62 },
+      { x: 84, y: 62 },
+      { x: 72, y: 28 },
+      { x: 24, y: 28 },
+    ],
+    color,
+  );
+  painter.lineStyle(1.5, lineColor, 1);
+  for (let y = 36; y < 62; y += 8) {
+    const inset = ((62 - y) / 34) * 12;
+    painter.lineBetween(12 + inset + 2, y, 84 - inset - 2, y);
+  }
+}
+
+function drawPaladinGuard(painter: Painter) {
+  drawBarracks(painter, 2);
+  drawBarracksRoof(painter, PALETTE.royalBlue, PALETTE.royalBlueDark);
+  rect(painter, 12, 58, 72, 5, PALETTE.gold);
+  pennant(painter, 78, 8, PALETTE.gold);
+  pennant(painter, 18, 8, PALETTE.gold);
+  ellipse(painter, CENTER_X, 46, 14, 14, PALETTE.gold);
+}
+
+function drawBerserkers(painter: Painter) {
+  drawBarracks(painter, 2);
+  drawBarracksRoof(painter, PALETTE.woodDark, PALETTE.outline);
+  for (const shieldX of [26, 70]) {
+    ellipse(painter, shieldX, 80, 12, 14, PALETTE.roofRed);
+  }
+  pennant(painter, 78, 8, PALETTE.roofRed);
+  pennant(painter, 18, 8, PALETTE.roofRed);
+}
+
+const SPECIALIZATION_PAINTERS: Record<string, (painter: Painter) => void> = {
+  "sylvan-rangers": drawSylvanRangers,
+  crossbowmen: drawCrossbowmen,
+  "frost-mage": drawFrostMage,
+  "storm-caller": drawStormCaller,
+  "runic-mortar": drawRunicMortar,
+  "grapeshot-battery": drawGrapeshotBattery,
+  "paladin-guard": drawPaladinGuard,
+  berserkers: drawBerserkers,
+};
+
+function bakeTowerTexture(scene: Phaser.Scene, key: string, draw: (painter: Painter) => void) {
+  bakeTexture(scene, key, CANVAS_WIDTH, CANVAS_HEIGHT, (painter) => {
+    painter.translateCanvas(0, HEADROOM);
+    draw(painter);
+  });
+}
+
 export function registerTowerTextures(scene: Phaser.Scene) {
   for (const kind of TOWER_ORDER) {
-    TOWERS[kind].levels.forEach((_level, levelIndex) => {
-      bakeTexture(
-        scene,
-        TEXTURE_KEYS.tower(kind, levelIndex),
-        CANVAS_WIDTH,
-        CANVAS_HEIGHT,
-        (painter) => TOWER_PAINTERS[kind](painter, levelIndex),
+    const definition = TOWERS[kind];
+    definition.levels.forEach((_level, levelIndex) => {
+      bakeTowerTexture(scene, TEXTURE_KEYS.tower(kind, levelIndex), (painter) =>
+        TOWER_PAINTERS[kind](painter, levelIndex),
       );
     });
+    for (const specialization of definition.specializations) {
+      const paint = SPECIALIZATION_PAINTERS[specialization.id];
+      if (!paint) {
+        throw new Error(`No artwork for specialization ${specialization.id}`);
+      }
+      bakeTowerTexture(scene, TEXTURE_KEYS.towerSpecialization(specialization.id), paint);
+    }
   }
 }

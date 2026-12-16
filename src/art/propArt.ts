@@ -251,6 +251,38 @@ function drawSoundOff(painter: Painter) {
   painter.lineBetween(27, 9, 20, 19);
 }
 
+function drawMeteor(painter: Painter) {
+  painter.fillStyle(PALETTE.gold, 0.35);
+  painter.fillCircle(16, 16, 15);
+  ellipse(painter, 16, 16, 20, 20, PALETTE.roofRed);
+  painter.fillStyle(PALETTE.gold, 1);
+  painter.fillCircle(13, 13, 5);
+}
+
+function drawFireRainIcon(painter: Painter) {
+  for (const [x, y] of [
+    [12, 26],
+    [26, 16],
+    [32, 30],
+  ] as const) {
+    painter.lineStyle(4, PALETTE.gold, 0.7);
+    painter.lineBetween(x - 8, y - 12, x, y);
+    ellipse(painter, x, y, 11, 11, PALETTE.roofRed);
+  }
+}
+
+function drawCallToArmsIcon(painter: Painter) {
+  painter.lineStyle(5, PALETTE.outline, 1);
+  painter.lineBetween(8, 32, 32, 8);
+  painter.lineBetween(8, 8, 32, 32);
+  painter.lineStyle(3, PALETTE.white, 1);
+  painter.lineBetween(9, 31, 31, 9);
+  painter.lineBetween(9, 9, 31, 31);
+  ellipse(painter, 20, 26, 16, 18, PALETTE.royalBlue);
+  painter.fillStyle(PALETTE.gold, 1);
+  painter.fillCircle(20, 26, 3);
+}
+
 export function registerPropTextures(scene: Phaser.Scene) {
   for (const kind of Object.keys(DECOR_PAINTERS) as DecorKind[]) {
     bakeTexture(scene, TEXTURE_KEYS.decor(kind), DECOR_WIDTH, DECOR_HEIGHT, DECOR_PAINTERS[kind]);
@@ -267,5 +299,8 @@ export function registerPropTextures(scene: Phaser.Scene) {
   bakeTexture(scene, TEXTURE_KEYS.upgrade, 28, 28, drawUpgrade);
   bakeTexture(scene, TEXTURE_KEYS.sell, 28, 28, drawSell);
   bakeTexture(scene, TEXTURE_KEYS.soundOn, 30, 28, drawSoundOn);
+  bakeTexture(scene, TEXTURE_KEYS.meteor, 32, 32, drawMeteor);
+  bakeTexture(scene, TEXTURE_KEYS.spellIcon("fireRain"), 40, 40, drawFireRainIcon);
+  bakeTexture(scene, TEXTURE_KEYS.spellIcon("callToArms"), 40, 40, drawCallToArmsIcon);
   bakeTexture(scene, TEXTURE_KEYS.soundOff, 30, 28, drawSoundOff);
 }

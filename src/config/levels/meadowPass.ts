@@ -3,7 +3,7 @@ import type { LevelDefinition } from "../../types/definitions";
 export const MEADOW_PASS: LevelDefinition = {
   id: "meadow-pass",
   name: "Le col des Prés",
-  startGold: 260,
+  startGold: 420,
   lives: 20,
   paths: [
     [
@@ -64,32 +64,55 @@ export const MEADOW_PASS: LevelDefinition = {
     { kind: "rock", x: 1000, y: 360, scale: 0.7 },
   ],
   waves: [
-    { groups: [{ enemy: "goblin", count: 6, intervalMs: 1200, delayMs: 0, pathIndex: 0 }] },
-    { groups: [{ enemy: "goblin", count: 10, intervalMs: 900, delayMs: 0, pathIndex: 0 }] },
+    {
+      groups: [{ enemy: "goblin", count: 5, intervalMs: 1800, delayMs: 0, pathIndex: 0 }],
+    },
+    {
+      groups: [{ enemy: "goblin", count: 8, intervalMs: 1400, delayMs: 0, pathIndex: 0 }],
+    },
     {
       groups: [
-        { enemy: "goblin", count: 8, intervalMs: 900, delayMs: 0, pathIndex: 0 },
-        { enemy: "orc", count: 3, intervalMs: 2000, delayMs: 5000, pathIndex: 0 },
+        { enemy: "goblin", count: 8, intervalMs: 1215, delayMs: 0, pathIndex: 0 },
+        { enemy: "orc", count: 3, intervalMs: 2700, delayMs: 5000, pathIndex: 0 },
       ],
     },
     {
       groups: [
-        { enemy: "orc", count: 6, intervalMs: 1600, delayMs: 0, pathIndex: 0 },
-        { enemy: "goblin", count: 12, intervalMs: 600, delayMs: 4000, pathIndex: 0 },
+        { enemy: "harpy", count: 6, intervalMs: 1890, delayMs: 0, pathIndex: 0 },
+        { enemy: "goblin", count: 10, intervalMs: 945, delayMs: 3000, pathIndex: 0 },
       ],
     },
     {
       groups: [
-        { enemy: "goblin", count: 15, intervalMs: 500, delayMs: 0, pathIndex: 0 },
-        { enemy: "orc", count: 8, intervalMs: 1400, delayMs: 3000, pathIndex: 0 },
+        { enemy: "orc", count: 6, intervalMs: 2160, delayMs: 0, pathIndex: 0 },
+        { enemy: "shaman", count: 2, intervalMs: 4050, delayMs: 2000, pathIndex: 0 },
+        { enemy: "goblin", count: 12, intervalMs: 810, delayMs: 4000, pathIndex: 0 },
       ],
     },
     {
       groups: [
-        { enemy: "orc", count: 6, intervalMs: 1200, delayMs: 0, pathIndex: 0 },
+        { enemy: "ooze", count: 4, intervalMs: 3375, delayMs: 0, pathIndex: 0 },
+        { enemy: "harpy", count: 6, intervalMs: 1620, delayMs: 3000, pathIndex: 0 },
+        { enemy: "goblin", count: 10, intervalMs: 810, delayMs: 6000, pathIndex: 0 },
+      ],
+    },
+    {
+      groups: [
+        { enemy: "orc", count: 8, intervalMs: 1755, delayMs: 0, pathIndex: 0 },
+        { enemy: "shaman", count: 3, intervalMs: 4050, delayMs: 2000, pathIndex: 0 },
+        { enemy: "ooze", count: 4, intervalMs: 3375, delayMs: 5000, pathIndex: 0 },
+        { enemy: "harpy", count: 8, intervalMs: 1350, delayMs: 8000, pathIndex: 0 },
+      ],
+    },
+    {
+      groups: [
+        { enemy: "orc", count: 6, intervalMs: 1620, delayMs: 0, pathIndex: 0 },
         { enemy: "ogre", count: 1, intervalMs: 0, delayMs: 6000, pathIndex: 0 },
-        { enemy: "goblin", count: 20, intervalMs: 450, delayMs: 8000, pathIndex: 0 },
-        { enemy: "ogre", count: 1, intervalMs: 0, delayMs: 16000, pathIndex: 0 },
+        { enemy: "goblin", count: 20, intervalMs: 607, delayMs: 8000, pathIndex: 0 },
+        { enemy: "harpy", count: 10, intervalMs: 1215, delayMs: 10000, pathIndex: 0 },
+        { enemy: "shaman", count: 3, intervalMs: 3375, delayMs: 12000, pathIndex: 0 },
+        { enemy: "ooze", count: 6, intervalMs: 2700, delayMs: 14000, pathIndex: 0 },
+        { enemy: "ogre", count: 1, intervalMs: 0, delayMs: 18000, pathIndex: 0 },
       ],
     },
   ],

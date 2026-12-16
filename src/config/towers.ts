@@ -1,6 +1,14 @@
-import type { TowerDefinition, TowerKind } from "../types/definitions";
+import type { BarracksTowerLevel, TowerDefinition, TowerKind } from "../types/definitions";
 
 export const TOWER_ORDER: readonly TowerKind[] = ["archer", "barracks", "mage", "cannon"];
+
+const FOOTMAN_DEFAULTS = {
+  soldierRegenPerSecond: 0,
+  soldierLifesteal: 0,
+  soldierLook: "footman",
+  soldierAttackIntervalMs: 1000,
+  respawnMs: 10000,
+} as const satisfies Partial<BarracksTowerLevel>;
 
 export const TOWERS: Record<TowerKind, TowerDefinition> = {
   archer: {
@@ -10,10 +18,45 @@ export const TOWERS: Record<TowerKind, TowerDefinition> = {
     description: "Tir rapide, touche tout ce qui passe",
     damageType: "physical",
     projectile: "arrow",
+    canHitFlying: true,
     levels: [
-      { cost: 70, range: 140, damageMin: 4, damageMax: 6, fireIntervalMs: 800, splashRadius: 0 },
+      { cost: 70, range: 140, damageMin: 5, damageMax: 8, fireIntervalMs: 800, splashRadius: 0 },
       { cost: 110, range: 155, damageMin: 7, damageMax: 11, fireIntervalMs: 750, splashRadius: 0 },
       { cost: 160, range: 170, damageMin: 10, damageMax: 16, fireIntervalMs: 650, splashRadius: 0 },
+    ],
+    specializations: [
+      {
+        id: "sylvan-rangers",
+        name: "Rôdeurs sylvains",
+        description: "Tirent très vite et lâchent une salve de flèches",
+        level: {
+          cost: 230,
+          range: 180,
+          damageMin: 12,
+          damageMax: 18,
+          fireIntervalMs: 420,
+          splashRadius: 0,
+        },
+        canHitFlying: true,
+        onHit: null,
+        ability: { kind: "volley", cooldownMs: 7000, arrowCount: 6 },
+      },
+      {
+        id: "crossbowmen",
+        name: "Arbalétriers",
+        description: "Longue portée, un gros carreau sur l'ennemi le plus costaud",
+        level: {
+          cost: 250,
+          range: 220,
+          damageMin: 22,
+          damageMax: 32,
+          fireIntervalMs: 900,
+          splashRadius: 0,
+        },
+        canHitFlying: true,
+        onHit: null,
+        ability: { kind: "heavyShot", cooldownMs: 6000, damageMin: 120, damageMax: 160 },
+      },
     ],
   },
   mage: {
@@ -23,8 +66,9 @@ export const TOWERS: Record<TowerKind, TowerDefinition> = {
     description: "Magie qui ignore les armures",
     damageType: "magic",
     projectile: "bolt",
+    canHitFlying: true,
     levels: [
-      { cost: 100, range: 130, damageMin: 9, damageMax: 17, fireIntervalMs: 1500, splashRadius: 0 },
+      { cost: 90, range: 130, damageMin: 9, damageMax: 17, fireIntervalMs: 1500, splashRadius: 0 },
       {
         cost: 160,
         range: 140,
@@ -42,6 +86,40 @@ export const TOWERS: Record<TowerKind, TowerDefinition> = {
         splashRadius: 0,
       },
     ],
+    specializations: [
+      {
+        id: "frost-mage",
+        name: "Mage de givre",
+        description: "Chaque éclair ralentit sa cible",
+        level: {
+          cost: 260,
+          range: 165,
+          damageMin: 50,
+          damageMax: 80,
+          fireIntervalMs: 1400,
+          splashRadius: 0,
+        },
+        canHitFlying: true,
+        onHit: { kind: "slow", ratio: 0.5, durationMs: 2500 },
+        ability: null,
+      },
+      {
+        id: "storm-caller",
+        name: "Conjurateur de foudre",
+        description: "L'éclair rebondit sur les ennemis proches",
+        level: {
+          cost: 300,
+          range: 160,
+          damageMin: 60,
+          damageMax: 95,
+          fireIntervalMs: 1600,
+          splashRadius: 0,
+        },
+        canHitFlying: true,
+        onHit: { kind: "chain", jumps: 3, jumpRange: 90, damageRatio: 0.6 },
+        ability: null,
+      },
+    ],
   },
   cannon: {
     kind: "cannon",
@@ -50,6 +128,7 @@ export const TOWERS: Record<TowerKind, TowerDefinition> = {
     description: "Lent, mais ça explose en zone",
     damageType: "physical",
     projectile: "shell",
+    canHitFlying: false,
     levels: [
       {
         cost: 125,
@@ -76,6 +155,40 @@ export const TOWERS: Record<TowerKind, TowerDefinition> = {
         splashRadius: 60,
       },
     ],
+    specializations: [
+      {
+        id: "runic-mortar",
+        name: "Mortier runique",
+        description: "Énorme explosion, de très loin",
+        level: {
+          cost: 330,
+          range: 230,
+          damageMin: 60,
+          damageMax: 110,
+          fireIntervalMs: 3400,
+          splashRadius: 85,
+        },
+        canHitFlying: false,
+        onHit: null,
+        ability: null,
+      },
+      {
+        id: "grapeshot-battery",
+        name: "Batterie de mitraille",
+        description: "Tire vite et touche aussi les volants",
+        level: {
+          cost: 300,
+          range: 170,
+          damageMin: 25,
+          damageMax: 40,
+          fireIntervalMs: 1100,
+          splashRadius: 45,
+        },
+        canHitFlying: true,
+        onHit: null,
+        ability: null,
+      },
+    ],
   },
   barracks: {
     kind: "barracks",
@@ -84,37 +197,71 @@ export const TOWERS: Record<TowerKind, TowerDefinition> = {
     description: "Des soldats qui bloquent le chemin",
     levels: [
       {
+        ...FOOTMAN_DEFAULTS,
         cost: 70,
         range: 160,
         soldierCount: 3,
-        soldierHp: 50,
+        soldierHp: 60,
         soldierDamageMin: 1,
         soldierDamageMax: 3,
-        soldierAttackIntervalMs: 1000,
         soldierArmor: 0,
-        respawnMs: 10000,
       },
       {
+        ...FOOTMAN_DEFAULTS,
         cost: 110,
         range: 170,
         soldierCount: 3,
         soldierHp: 100,
         soldierDamageMin: 3,
         soldierDamageMax: 4,
-        soldierAttackIntervalMs: 1000,
         soldierArmor: 0.15,
-        respawnMs: 10000,
       },
       {
+        ...FOOTMAN_DEFAULTS,
         cost: 150,
         range: 180,
         soldierCount: 3,
         soldierHp: 150,
         soldierDamageMin: 6,
         soldierDamageMax: 10,
-        soldierAttackIntervalMs: 1000,
         soldierArmor: 0.3,
-        respawnMs: 10000,
+      },
+    ],
+    specializations: [
+      {
+        id: "paladin-guard",
+        name: "Garde du paladin",
+        description: "Grosse armure, ils se soignent pendant le combat",
+        level: {
+          ...FOOTMAN_DEFAULTS,
+          cost: 230,
+          range: 190,
+          soldierCount: 3,
+          soldierHp: 250,
+          soldierDamageMin: 10,
+          soldierDamageMax: 16,
+          soldierArmor: 0.5,
+          soldierRegenPerSecond: 8,
+          soldierLook: "paladin",
+        },
+      },
+      {
+        id: "berserkers",
+        name: "Berserkers",
+        description: "Frappent très fort et volent la vie de leurs cibles",
+        level: {
+          ...FOOTMAN_DEFAULTS,
+          cost: 230,
+          range: 190,
+          soldierCount: 3,
+          soldierHp: 200,
+          soldierDamageMin: 22,
+          soldierDamageMax: 32,
+          soldierArmor: 0.1,
+          soldierLifesteal: 0.35,
+          soldierLook: "berserker",
+          soldierAttackIntervalMs: 900,
+        },
       },
     ],
   },

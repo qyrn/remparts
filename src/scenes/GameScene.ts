@@ -6,6 +6,7 @@ import { BuildSlot } from "../entities/BuildSlot";
 import { Battlefield } from "../systems/Battlefield";
 import { GameState } from "../systems/GameState";
 import { PathRoute } from "../systems/PathRoute";
+import { SpellCaster } from "../systems/SpellCaster";
 import { WaveManager } from "../systems/WaveManager";
 import type { LevelDefinition } from "../types/definitions";
 import { RallyPicker } from "../ui/RallyPicker";
@@ -23,6 +24,7 @@ export class GameScene extends Phaser.Scene {
   private battlefield!: Battlefield;
   private waveManager!: WaveManager;
   private waveCallButton!: WaveCallButton;
+  private spellCaster!: SpellCaster;
   private speedIndex = 0;
 
   constructor() {
@@ -44,6 +46,7 @@ export class GameScene extends Phaser.Scene {
     this.placeDecor(level);
 
     this.input.mouse?.disableContextMenu();
+    this.spellCaster = new SpellCaster(this, this.battlefield, gameState);
     const rallyPicker = new RallyPicker(this, this.battlefield);
     const slotMenu = new SlotMenuController(
       this,
@@ -51,6 +54,7 @@ export class GameScene extends Phaser.Scene {
       gameState,
       new RingMenu(this),
       rallyPicker,
+      () => this.spellCaster.isTargeting,
     );
     for (const position of level.buildSlots) {
       new BuildSlot(this, position, (slot) => slotMenu.openFor(slot));
@@ -70,6 +74,7 @@ export class GameScene extends Phaser.Scene {
       totalWaves: this.waveManager.totalWaves,
       onToggleSpeed: () => this.toggleSpeed(),
       onRestart: () => this.restartLevel(data.levelIndex),
+      spellCaster: this.spellCaster,
     };
     this.scene.launch(SCENE_KEYS.hud, hudData);
   }
@@ -78,6 +83,7 @@ export class GameScene extends Phaser.Scene {
     const scaledDelta = deltaMs * this.currentSpeed;
     this.waveManager.update(scaledDelta);
     this.battlefield.update(scaledDelta);
+    this.spellCaster.update(scaledDelta);
     this.waveCallButton.refresh();
   }
 

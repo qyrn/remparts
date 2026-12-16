@@ -4,7 +4,11 @@ export type TowerKind = "archer" | "mage" | "cannon" | "barracks";
 
 export type ProjectileKind = "arrow" | "bolt" | "shell";
 
-export type EnemyKind = "goblin" | "orc" | "ogre";
+export type EnemyKind = "goblin" | "orc" | "ogre" | "harpy" | "shaman" | "ooze" | "oozeling";
+
+export type SoldierLook = "footman" | "militia" | "paladin" | "berserker";
+
+export type SpellId = "fireRain" | "callToArms";
 
 export interface Point {
   x: number;
@@ -29,7 +33,35 @@ export interface BarracksTowerLevel {
   soldierDamageMax: number;
   soldierAttackIntervalMs: number;
   soldierArmor: number;
+  soldierRegenPerSecond: number;
+  soldierLifesteal: number;
+  soldierLook: SoldierLook;
   respawnMs: number;
+}
+
+export type OnHitEffect =
+  | { kind: "slow"; ratio: number; durationMs: number }
+  | { kind: "chain"; jumps: number; jumpRange: number; damageRatio: number };
+
+export type TowerAbility =
+  | { kind: "volley"; cooldownMs: number; arrowCount: number }
+  | { kind: "heavyShot"; cooldownMs: number; damageMin: number; damageMax: number };
+
+export interface AttackSpecialization {
+  id: string;
+  name: string;
+  description: string;
+  level: AttackTowerLevel;
+  canHitFlying: boolean;
+  onHit: OnHitEffect | null;
+  ability: TowerAbility | null;
+}
+
+export interface BarracksSpecialization {
+  id: string;
+  name: string;
+  description: string;
+  level: BarracksTowerLevel;
 }
 
 interface TowerDefinitionBase {
@@ -42,13 +74,18 @@ export interface AttackTowerDefinition extends TowerDefinitionBase {
   role: "attack";
   damageType: DamageType;
   projectile: ProjectileKind;
+  canHitFlying: boolean;
   levels: readonly AttackTowerLevel[];
+  specializations: readonly AttackSpecialization[];
 }
 
 export interface BarracksTowerDefinition extends TowerDefinitionBase {
   role: "barracks";
   levels: readonly BarracksTowerLevel[];
+  specializations: readonly BarracksSpecialization[];
 }
+
+export type TowerSpecialization = AttackSpecialization | BarracksSpecialization;
 
 export type TowerDefinition = AttackTowerDefinition | BarracksTowerDefinition;
 
@@ -65,6 +102,17 @@ export interface EnemyDefinition {
   meleeDamageMax: number;
   meleeIntervalMs: number;
   bodyRadius: number;
+  isFlying: boolean;
+  healAura: { radius: number; amount: number; intervalMs: number } | null;
+  splitsInto: { enemy: EnemyKind; count: number } | null;
+}
+
+export interface SpellDefinition {
+  id: SpellId;
+  name: string;
+  description: string;
+  cooldownMs: number;
+  needsPath: boolean;
 }
 
 export interface SpawnGroup {

@@ -4,7 +4,7 @@ import { TEXTURE_KEYS } from "../art/textureKeys";
 import { PROJECTILE_SPEED } from "../config/balance";
 import { showHitSpark } from "../effects/combatEffects";
 import type { ActiveProjectile } from "../types/combat";
-import type { DamageType, Point } from "../types/definitions";
+import type { Point } from "../types/definitions";
 import { moveTowards } from "../utils/geometry";
 import type { Enemy } from "./Enemy";
 
@@ -21,10 +21,11 @@ export class HomingProjectile extends Phaser.GameObjects.Image implements Active
     private readonly kind: HomingKind,
     from: Point,
     private readonly target: Enemy,
-    private readonly damage: number,
-    private readonly damageType: DamageType,
+    private readonly onHit: (target: Enemy) => void,
+    scale = 1,
   ) {
     super(scene, from.x, from.y, TEXTURE_KEYS.projectile(kind));
+    this.setScale(scale);
     this.lastKnownTarget = target.hitPoint;
     this.setDepth(PROJECTILE_DEPTH);
     scene.add.existing(this);
@@ -56,7 +57,7 @@ export class HomingProjectile extends Phaser.GameObjects.Image implements Active
   private impact() {
     this.finished = true;
     if (this.target.isAlive) {
-      this.target.takeDamage(this.damage, this.damageType);
+      this.onHit(this.target);
       showHitSpark(
         this.scene,
         this.lastKnownTarget,

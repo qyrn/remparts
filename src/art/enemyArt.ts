@@ -1,32 +1,10 @@
 import type Phaser from "phaser";
 import type { EnemyKind } from "../types/definitions";
+import { CENTER_X, CHARACTER_CANVAS, eyes, FOOT_Y, legs, WALK_FRAMES } from "./characterParts";
 import { bakeTexture, ellipse, groundShadow, type Painter, polygon, rect } from "./drawHelpers";
 import { PALETTE } from "./palette";
 import { TEXTURE_KEYS } from "./textureKeys";
-
-export const CHARACTER_CANVAS = 64;
-const CENTER_X = 32;
-const FOOT_Y = 58;
-const WALK_FRAMES = [0, 1] as const;
-
-function legs(
-  painter: Painter,
-  frame: number,
-  spread: number,
-  length: number,
-  width: number,
-  color: number,
-) {
-  const stride = frame === 0 ? 3 : -3;
-  rect(painter, CENTER_X - spread - width / 2 + stride, FOOT_Y - length, width, length, color);
-  rect(painter, CENTER_X + spread - width / 2 - stride, FOOT_Y - length, width, length, color);
-}
-
-function eyes(painter: Painter, x: number, y: number, gap: number, color: number) {
-  painter.fillStyle(color, 1);
-  painter.fillCircle(x - gap / 2, y, 1.8);
-  painter.fillCircle(x + gap / 2, y, 1.8);
-}
+import { registerWalkAnimation } from "./walkAnimation";
 
 function drawGoblin(painter: Painter, frame: number) {
   groundShadow(painter, CENTER_X, FOOT_Y, 26);
@@ -142,52 +120,93 @@ function drawOgre(painter: Painter, frame: number) {
   ellipse(painter, CENTER_X - 26, FOOT_Y - 55, 12, 14, PALETTE.wood);
 }
 
-function drawSoldier(painter: Painter, frame: number) {
-  groundShadow(painter, CENTER_X, FOOT_Y, 26);
-  legs(painter, frame, 4, 10, 5, PALETTE.iron);
-  rect(painter, CENTER_X - 8, FOOT_Y - 28, 16, 19, PALETTE.royalBlue);
-  painter.fillStyle(PALETTE.gold, 1);
-  painter.fillRect(CENTER_X - 2, FOOT_Y - 27, 4, 17);
-  ellipse(painter, CENTER_X, FOOT_Y - 35, 14, 14, PALETTE.ogreSkin);
+function drawHarpy(painter: Painter, frame: number) {
+  const wingTipY = frame === 0 ? FOOT_Y - 52 : FOOT_Y - 18;
+  for (const side of [-1, 1]) {
+    polygon(
+      painter,
+      [
+        { x: CENTER_X + side * 5, y: FOOT_Y - 30 },
+        { x: CENTER_X + side * 26, y: wingTipY },
+        { x: CENTER_X + side * 18, y: FOOT_Y - 24 },
+      ],
+      PALETTE.arcaneDark,
+    );
+  }
+  ellipse(painter, CENTER_X, FOOT_Y - 24, 16, 20, PALETTE.stone);
+  painter.lineStyle(2, PALETTE.goldDark, 1);
+  painter.lineBetween(CENTER_X - 4, FOOT_Y - 14, CENTER_X - 6, FOOT_Y - 8);
+  painter.lineBetween(CENTER_X + 4, FOOT_Y - 14, CENTER_X + 6, FOOT_Y - 8);
+  ellipse(painter, CENTER_X + 2, FOOT_Y - 38, 13, 12, PALETTE.ogreSkin);
   polygon(
     painter,
     [
-      { x: CENTER_X - 8, y: FOOT_Y - 35 },
-      { x: CENTER_X - 7, y: FOOT_Y - 43 },
-      { x: CENTER_X, y: FOOT_Y - 47 },
-      { x: CENTER_X + 7, y: FOOT_Y - 43 },
-      { x: CENTER_X + 8, y: FOOT_Y - 35 },
+      { x: CENTER_X - 6, y: FOOT_Y - 42 },
+      { x: CENTER_X - 12, y: FOOT_Y - 30 },
+      { x: CENTER_X - 2, y: FOOT_Y - 36 },
     ],
-    PALETTE.ironLight,
+    PALETTE.arcaneDeep,
   );
-  painter.lineStyle(3, PALETTE.outline, 1);
-  painter.lineBetween(CENTER_X + 10, FOOT_Y - 16, CENTER_X + 14, FOOT_Y - 36);
-  painter.lineStyle(2, PALETTE.white, 1);
-  painter.lineBetween(CENTER_X + 11, FOOT_Y - 19, CENTER_X + 14, FOOT_Y - 34);
-  ellipse(painter, CENTER_X - 10, FOOT_Y - 20, 12, 15, PALETTE.royalBlueDark);
-  painter.fillStyle(PALETTE.gold, 1);
-  painter.fillCircle(CENTER_X - 10, FOOT_Y - 20, 2.5);
+  eyes(painter, CENTER_X + 4, FOOT_Y - 39, 5, PALETTE.heart);
+}
+
+function drawShaman(painter: Painter, frame: number) {
+  groundShadow(painter, CENTER_X, FOOT_Y, 26);
+  legs(painter, frame, 4, 8, 5, PALETTE.goblinSkinDark);
+  polygon(
+    painter,
+    [
+      { x: CENTER_X - 10, y: FOOT_Y - 7 },
+      { x: CENTER_X + 10, y: FOOT_Y - 7 },
+      { x: CENTER_X + 6, y: FOOT_Y - 26 },
+      { x: CENTER_X - 6, y: FOOT_Y - 26 },
+    ],
+    PALETTE.leafDark,
+  );
+  ellipse(painter, CENTER_X, FOOT_Y - 31, 15, 14, PALETTE.goblinSkin);
+  ellipse(painter, CENTER_X + 2, FOOT_Y - 31, 11, 12, PALETTE.cloth);
+  eyes(painter, CENTER_X + 2, FOOT_Y - 32, 5, PALETTE.outline);
+  polygon(
+    painter,
+    [
+      { x: CENTER_X - 4, y: FOOT_Y - 37 },
+      { x: CENTER_X - 2, y: FOOT_Y - 50 },
+      { x: CENTER_X + 2, y: FOOT_Y - 37 },
+    ],
+    PALETTE.heart,
+  );
+  painter.lineStyle(4, PALETTE.outline, 1);
+  painter.lineBetween(CENTER_X + 14, FOOT_Y - 2, CENTER_X + 14, FOOT_Y - 40);
+  painter.lineStyle(2, PALETTE.wood, 1);
+  painter.lineBetween(CENTER_X + 14, FOOT_Y - 3, CENTER_X + 14, FOOT_Y - 39);
+  painter.fillStyle(PALETTE.leafLight, 0.35);
+  painter.fillCircle(CENTER_X + 14, FOOT_Y - 44, 8);
+  ellipse(painter, CENTER_X + 14, FOOT_Y - 44, 9, 9, PALETTE.leafLight);
+}
+
+function drawOoze(painter: Painter, frame: number, size: number) {
+  const width = (frame === 0 ? 38 : 34) * size;
+  const height = (frame === 0 ? 26 : 30) * size;
+  groundShadow(painter, CENTER_X, FOOT_Y, width + 6);
+  ellipse(painter, CENTER_X, FOOT_Y - height / 2, width, height, PALETTE.goblinSkin);
+  painter.fillStyle(PALETTE.goblinSkinDark, 1);
+  painter.fillEllipse(CENTER_X + width * 0.18, FOOT_Y - height * 0.4, width * 0.4, height * 0.6);
+  painter.fillStyle(PALETTE.white, 0.55);
+  painter.fillEllipse(CENTER_X - width * 0.2, FOOT_Y - height * 0.72, width * 0.25, height * 0.18);
+  eyes(painter, CENTER_X + 2 * size, FOOT_Y - height * 0.55, 9 * size, PALETTE.outline);
 }
 
 const ENEMY_PAINTERS: Record<EnemyKind, (painter: Painter, frame: number) => void> = {
   goblin: drawGoblin,
   orc: drawOrc,
   ogre: drawOgre,
+  harpy: drawHarpy,
+  shaman: drawShaman,
+  ooze: (painter, frame) => drawOoze(painter, frame, 1),
+  oozeling: (painter, frame) => drawOoze(painter, frame, 0.55),
 };
 
-function registerWalkAnimation(scene: Phaser.Scene, animationKey: string, frameKeys: string[]) {
-  if (scene.anims.exists(animationKey)) {
-    return;
-  }
-  scene.anims.create({
-    key: animationKey,
-    frames: frameKeys.map((key) => ({ key })),
-    frameRate: 6,
-    repeat: -1,
-  });
-}
-
-export function registerCharacterTextures(scene: Phaser.Scene) {
+export function registerEnemyTextures(scene: Phaser.Scene) {
   for (const kind of Object.keys(ENEMY_PAINTERS) as EnemyKind[]) {
     const frameKeys = WALK_FRAMES.map((frame) => {
       const key = TEXTURE_KEYS.enemyFrame(kind, frame);
@@ -198,12 +217,4 @@ export function registerCharacterTextures(scene: Phaser.Scene) {
     });
     registerWalkAnimation(scene, TEXTURE_KEYS.enemyWalk(kind), frameKeys);
   }
-  const soldierFrames = WALK_FRAMES.map((frame) => {
-    const key = TEXTURE_KEYS.soldierFrame(frame);
-    bakeTexture(scene, key, CHARACTER_CANVAS, CHARACTER_CANVAS, (painter) =>
-      drawSoldier(painter, frame),
-    );
-    return key;
-  });
-  registerWalkAnimation(scene, TEXTURE_KEYS.soldierWalk, soldierFrames);
 }

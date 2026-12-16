@@ -8,10 +8,10 @@ import { createTower } from "../entities/towers/createTower";
 import type { Tower } from "../entities/towers/Tower";
 import type { Battlefield } from "../systems/Battlefield";
 import { GAME_EVENTS, type GameState } from "../systems/GameState";
-import type { TowerKind } from "../types/definitions";
+import type { TowerKind, TowerSpecialization } from "../types/definitions";
 import type { RallyPicker } from "./RallyPicker";
 import type { RingMenu, RingMenuAction } from "./RingMenu";
-import { describeTowerLevel } from "./towerDescriptions";
+import { describeSpecialization, describeTowerLevel } from "./towerDescriptions";
 
 const TOWER_ICON_SCALE = 0.42;
 
@@ -24,13 +24,14 @@ export class SlotMenuController {
     private readonly gameState: GameState,
     private readonly menu: RingMenu,
     private readonly rallyPicker: RallyPicker,
+    private readonly isTargetingSpell: () => boolean,
   ) {
     gameState.on(GAME_EVENTS.goldChanged, () => this.menu.refresh());
     gameState.on(GAME_EVENTS.gameOver, () => this.close());
   }
 
   openFor(slot: BuildSlot) {
-    if (this.gameState.isOver || this.rallyPicker.isActive) {
+    if (this.gameState.isOver || this.rallyPicker.isActive || this.isTargetingSpell()) {
       return;
     }
     if (this.activeSlot === slot && this.menu.isOpen) {
@@ -85,6 +86,19 @@ export class SlotMenuController {
         onSelect: () => this.upgrade(tower, upgradeCost),
       });
     }
+    for (const specialization of tower.pendingSpecializations) {
+      const cost = specialization.level.cost;
+      actions.push({
+        textureKey: TEXTURE_KEYS.towerSpecialization(specialization.id),
+        iconScale: TOWER_ICON_SCALE,
+        price: cost,
+        title: specialization.name,
+        description: describeSpecialization(specialization),
+        previewRange: specialization.level.range,
+        isAvailable: () => this.gameState.canAfford(cost),
+        onSelect: () => this.specialize(tower, specialization),
+      });
+    }
     if (tower instanceof BarracksTower) {
       actions.push({
         textureKey: TEXTURE_KEYS.rallyFlag,
@@ -129,6 +143,15 @@ export class SlotMenuController {
       return;
     }
     tower.upgrade();
+    soundBoard.play("build");
+    this.close();
+  }
+
+  private specialize(tower: Tower, specialization: TowerSpecialization) {
+    if (!this.gameState.spend(specialization.level.cost)) {
+      return;
+    }
+    tower.specialize(specialization);
     soundBoard.play("build");
     this.close();
   }

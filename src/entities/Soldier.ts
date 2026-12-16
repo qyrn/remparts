@@ -16,6 +16,7 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
   private target: Enemy | null = null;
   private attackCooldownMs = 0;
   private respawnRemainingMs = 0;
+  private expired = false;
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly healthBar: HealthBar;
 
@@ -24,11 +25,12 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
     private readonly spawnPoint: Point,
     private home: Point,
     private stats: BarracksTowerLevel,
+    private lifetimeRemainingMs: number | null = null,
   ) {
     super(scene, spawnPoint.x, spawnPoint.y);
     this.hp = stats.soldierHp;
     this.sprite = scene.add
-      .sprite(0, 0, TEXTURE_KEYS.soldierFrame(0))
+      .sprite(0, 0, TEXTURE_KEYS.soldierFrame(stats.soldierLook, 0))
       .setOrigin(SPRITE_ORIGIN.enemy.x, SPRITE_ORIGIN.enemy.y);
     this.healthBar = new HealthBar(scene, -48);
     this.add([this.sprite, this.healthBar]);
@@ -36,11 +38,16 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
   }
 
   get isAlive(): boolean {
-    return this.hp > 0;
+    return this.hp > 0 && !this.expired;
+  }
+
+  get isExpired(): boolean {
+    return this.expired;
   }
 
   applyStats(stats: BarracksTowerLevel) {
     this.stats = stats;
+    this.sprite.setTexture(TEXTURE_KEYS.soldierFrame(stats.soldierLook, 0));
     if (this.isAlive) {
       this.hp = stats.soldierHp;
       this.healthBar.showRatio(1);
@@ -52,23 +59,36 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
     this.releaseTarget();
   }
 
-  takeDamage(amount: number, damageType: DamageType) {
+  takeDamage(amount: number, damageType: DamageType): number {
     if (!this.isAlive) {
-      return;
+      return 0;
     }
     const reduction = damageType === "physical" ? this.stats.soldierArmor : 0;
-    this.hp -= amount * (1 - reduction);
+    const dealt = Math.min(this.hp, amount * (1 - reduction));
+    this.hp -= dealt;
     this.healthBar.showRatio(this.hp / this.stats.soldierHp);
     if (this.hp <= 0) {
       this.fall();
     }
+    return dealt;
   }
 
   update(deltaMs: number, enemies: readonly Enemy[]) {
+    if (this.expired) {
+      return;
+    }
+    if (this.lifetimeRemainingMs !== null) {
+      this.lifetimeRemainingMs -= deltaMs;
+      if (this.lifetimeRemainingMs <= 0) {
+        this.expire();
+        return;
+      }
+    }
     if (!this.isAlive) {
       this.waitForRespawn(deltaMs);
       return;
     }
+    this.regenerate(deltaMs);
     if (this.target && !this.target.isAlive) {
       this.releaseTarget();
     }
@@ -83,9 +103,22 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
     this.setDepth(this.y);
   }
 
+  private regenerate(deltaMs: number) {
+    if (this.stats.soldierRegenPerSecond <= 0 || this.hp >= this.stats.soldierHp) {
+      return;
+    }
+    this.restoreHp((this.stats.soldierRegenPerSecond * deltaMs) / 1000);
+  }
+
+  private restoreHp(amount: number) {
+    this.hp = Math.min(this.stats.soldierHp, this.hp + amount);
+    this.healthBar.showRatio(this.hp / this.stats.soldierHp);
+  }
+
   private findTarget(enemies: readonly Enemy[]): Enemy | null {
     const reachable = enemies.filter(
-      (enemy) => enemy.isAlive && isWithinRange(this.home, enemy, SOLDIER_ENGAGE_RADIUS),
+      (enemy) =>
+        enemy.isAlive && !enemy.isFlying && isWithinRange(this.home, enemy, SOLDIER_ENGAGE_RADIUS),
     );
     const free = reachable.find((enemy) => !enemy.isBlocked);
     if (free?.claimBlock(this)) {
@@ -110,10 +143,13 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
       return;
     }
     this.attackCooldownMs = this.stats.soldierAttackIntervalMs;
-    enemy.takeDamage(
+    const dealt = enemy.takeDamage(
       randomInteger(this.stats.soldierDamageMin, this.stats.soldierDamageMax),
       "physical",
     );
+    if (this.stats.soldierLifesteal > 0) {
+      this.restoreHp(dealt * this.stats.soldierLifesteal);
+    }
     soundBoard.play("sword");
     this.scene.tweens.add({ targets: this.sprite, x: -side * 5, duration: 80, yoyo: true });
   }
@@ -122,11 +158,11 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
     const distance = Math.hypot(destination.x - this.x, destination.y - this.y);
     if (distance <= ARRIVAL_TOLERANCE) {
       this.sprite.anims.stop();
-      this.sprite.setTexture(TEXTURE_KEYS.soldierFrame(0));
+      this.sprite.setTexture(TEXTURE_KEYS.soldierFrame(this.stats.soldierLook, 0));
       return true;
     }
     if (!this.sprite.anims.isPlaying) {
-      this.sprite.play(TEXTURE_KEYS.soldierWalk);
+      this.sprite.play(TEXTURE_KEYS.soldierWalk(this.stats.soldierLook));
     }
     this.sprite.setFlipX(destination.x < this.x);
     const next = moveTowards(this, destination, (SOLDIER_SPEED * deltaMs) / 1000);
@@ -142,8 +178,23 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
   private fall() {
     this.releaseTarget();
     this.healthBar.clear();
+    if (this.lifetimeRemainingMs !== null) {
+      this.expire();
+      return;
+    }
     this.respawnRemainingMs = this.stats.respawnMs;
     this.scene.tweens.add({ targets: this, alpha: 0, duration: 300 });
+  }
+
+  private expire() {
+    this.expired = true;
+    this.releaseTarget();
+    this.scene.tweens.add({
+      targets: this,
+      alpha: 0,
+      duration: 300,
+      onComplete: () => this.destroy(),
+    });
   }
 
   private waitForRespawn(deltaMs: number) {

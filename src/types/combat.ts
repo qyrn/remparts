@@ -2,7 +2,7 @@ import type { DamageType, Point } from "./definitions";
 
 export interface MeleeOpponent extends Point {
   readonly isAlive: boolean;
-  takeDamage(amount: number, damageType: DamageType): void;
+  takeDamage(amount: number, damageType: DamageType): number;
 }
 
 export interface ActiveProjectile {

@@ -46,6 +46,12 @@ export class BarracksTower extends Tower {
   }
 
   private get stats(): BarracksTowerLevel {
+    const specialized = this.barracksDefinition.specializations.find(
+      (candidate) => candidate.id === this.specialization?.id,
+    );
+    if (specialized) {
+      return specialized.level;
+    }
     const level = this.barracksDefinition.levels[this.levelIndex];
     if (!level) {
       throw new Error(`Level ${this.levelIndex} missing for barracks`);

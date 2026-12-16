@@ -4,6 +4,8 @@ import { TEXTURE_KEYS } from "../art/textureKeys";
 import { soundBoard } from "../audio/SoundBoard";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "../config/balance";
 import { GAME_EVENTS, type GameOutcome, type GameState } from "../systems/GameState";
+import type { SpellCaster } from "../systems/SpellCaster";
+import { SpellBar } from "../ui/SpellBar";
 import { TEXT_STYLES } from "../ui/textStyles";
 import { SCENE_KEYS } from "./sceneKeys";
 
@@ -12,11 +14,14 @@ export interface HudSceneData {
   totalWaves: number;
   onToggleSpeed: () => number;
   onRestart: () => void;
+  spellCaster: SpellCaster;
 }
 
 const PLAQUE_HEIGHT = 46;
 
 export class HudScene extends Phaser.Scene {
+  private spellBar: SpellBar | null = null;
+
   constructor() {
     super(SCENE_KEYS.hud);
   }
@@ -52,6 +57,12 @@ export class HudScene extends Phaser.Scene {
 
     this.createSpeedButton(data.onToggleSpeed);
     this.createSoundButton();
+    this.spellBar = new SpellBar(this, data.spellCaster);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => data.spellCaster.removeAllListeners());
+  }
+
+  update() {
+    this.spellBar?.refresh();
   }
 
   private drawPlaque(x: number, y: number, width: number) {

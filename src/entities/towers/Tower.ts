@@ -2,10 +2,13 @@ import type Phaser from "phaser";
 import { SPRITE_ORIGIN, TEXTURE_KEYS } from "../../art/textureKeys";
 import { SELL_REFUND_RATIO } from "../../config/balance";
 import type { Battlefield } from "../../systems/Battlefield";
-import type { Point, TowerDefinition } from "../../types/definitions";
+import type { Point, TowerDefinition, TowerSpecialization } from "../../types/definitions";
+
+export const SPECIALIZED_LEVEL_NUMBER = 4;
 
 export abstract class Tower {
   protected levelIndex = 0;
+  protected specialization: TowerSpecialization | null = null;
   protected readonly sprite: Phaser.GameObjects.Image;
   private totalSpent: number;
 
@@ -23,7 +26,10 @@ export abstract class Tower {
     this.playBuildBounce();
   }
 
-  get currentLevel(): TowerDefinition["levels"][number] {
+  get currentLevel(): TowerSpecialization["level"] {
+    if (this.specialization) {
+      return this.specialization.level;
+    }
     const level = this.definition.levels[this.levelIndex];
     if (!level) {
       throw new Error(`Level ${this.levelIndex} missing for ${this.definition.kind}`);
@@ -31,8 +37,12 @@ export abstract class Tower {
     return level;
   }
 
+  get displayName(): string {
+    return this.specialization?.name ?? this.definition.name;
+  }
+
   get levelNumber(): number {
-    return this.levelIndex + 1;
+    return this.specialization ? SPECIALIZED_LEVEL_NUMBER : this.levelIndex + 1;
   }
 
   get range(): number {
@@ -40,7 +50,17 @@ export abstract class Tower {
   }
 
   get nextLevelCost(): number | null {
+    if (this.specialization) {
+      return null;
+    }
     return this.definition.levels[this.levelIndex + 1]?.cost ?? null;
+  }
+
+  get pendingSpecializations(): readonly TowerSpecialization[] {
+    if (this.specialization || this.nextLevelCost !== null) {
+      return [];
+    }
+    return this.definition.specializations;
   }
 
   get sellValue(): number {
@@ -55,6 +75,17 @@ export abstract class Tower {
     this.levelIndex += 1;
     this.totalSpent += cost;
     this.sprite.setTexture(TEXTURE_KEYS.tower(this.definition.kind, this.levelIndex));
+    this.playBuildBounce();
+    this.onUpgraded();
+  }
+
+  specialize(specialization: TowerSpecialization) {
+    if (!this.pendingSpecializations.includes(specialization)) {
+      return;
+    }
+    this.specialization = specialization;
+    this.totalSpent += specialization.level.cost;
+    this.sprite.setTexture(TEXTURE_KEYS.towerSpecialization(specialization.id));
     this.playBuildBounce();
     this.onUpgraded();
   }
