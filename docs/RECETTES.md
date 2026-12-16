@@ -48,13 +48,14 @@ Exemple : une tour qui ralentit.
 
 ## Ajouter un niveau
 
-1. Copier `src/config/levels/meadowPass.ts` vers un nouveau fichier, changer `id` (sert de graine pour l'herbe) et `name`
+1. Copier `src/config/levels/meadowPass.ts` vers un nouveau fichier, changer `id` (sert de graine pour l'herbe et de clé de sauvegarde, ne plus y toucher une fois publié), `name` et `description` (affichée sur la carte)
 2. `paths` : points en pixels monde (1280x720), premier et dernier point hors écran (ex. x = -40 ou 1320)
 3. `buildSlots` : à environ 70 px du centre du chemin, jamais dessus. Le HUD occupe le coin haut gauche (x < 430, y < 65) et le bouton de vitesse le coin haut droit
 4. `waveCallPosition` : près de l'entrée du chemin, dans l'écran. `heroSpawn` : à côté du chemin, loin du bas gauche (portrait et sorts)
 5. `decor` : arbres et rochers hors chemin et hors emplacements
-6. L'ajouter à `LEVELS` dans `src/config/levels/index.ts`
-7. Pour le tester tout de suite : changer `levelIndex: 0` dans `BootScene.ts` (il n'y a pas encore d'écran de sélection)
+6. `mapPosition` : où il apparaît sur la carte du monde (pixels de la carte, 1280x720). La route pointillée relie les niveaux dans l'ordre de `LEVELS`, les forêts et montagnes s'écartent toutes seules de la route
+7. L'ajouter à `LEVELS` dans `src/config/levels/index.ts`. Il se débloque quand le niveau d'avant est gagné
+8. Pour le tester sans gagner les autres : dans la console, `remparts.scene.start('hero-select', { levelIndex: 2 })`
 
 Astuce placement : lancer `pnpm dev`, puis dans la console `remparts.scene.getScene('game').input.on('pointerdown', p => console.log(Math.round(p.worldX), Math.round(p.worldY)))` et cliquer sur la carte pour relever des coordonnées.
 

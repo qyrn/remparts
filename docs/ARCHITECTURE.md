@@ -3,7 +3,7 @@
 ## Démarrage
 
 1. `main.ts` attend le chargement des polices (Grenze Gotisch pour les titres, Alegreya Sans pour le reste), sinon Phaser mesure les textes avec la mauvaise police
-2. `BootScene` dessine toutes les textures une fois (`register*Textures`) puis lance `HeroSelectScene` avec `{ levelIndex: 0 }`, qui lance `GameScene` avec `{ levelIndex, heroId }`
+2. `BootScene` dessine toutes les textures une fois (`register*Textures`) puis lance `WorldMapScene`. Un clic sur un niveau lance `HeroSelectScene` avec `{ levelIndex }`, qui lance `GameScene` avec `{ levelIndex, heroId }`. L'écran de fin propose de rejouer ou de revenir à la carte. À la victoire, `GameScene` enregistre les étoiles dans `progressStore` (`systems/ProgressStore.ts`, `localStorage` relu et validé au démarrage)
 3. `GameScene.create` construit le niveau et lance `HudScene` par-dessus avec un objet `HudSceneData`
 
 ## Qui possède quoi

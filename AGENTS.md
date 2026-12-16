@@ -22,9 +22,9 @@ Lis ensuite, selon la tâche :
 - `src/config/balance.ts` : constantes globales (taille du monde, perspective, revente, vitesses)
 - `src/config/levels/` : un fichier par niveau + `index.ts` qui les liste
 - `src/types/definitions.ts` : types de toutes les données de config. `types/combat.ts` : interfaces de combat
-- `src/art/` : dessin procédural des textures : `towerArt` (tours + spécialisations), `enemyArt`, `soldierArt`, `heroArt` (héros + portraits), `terrainArt`, `propArt` (décor, icônes, projectiles), `characterParts` (jambes, yeux), palette, clés de textures
-- `src/scenes/` : `BootScene` (génère les textures), `HeroSelectScene` (choix du héros), `GameScene` (le niveau), `HudScene` (HUD + écran de fin)
-- `src/systems/` : logique sans visuel propre : `Battlefield` (ennemis, tours, renforts, volants, soins, divisions), `WaveManager`, `GameState`, `PathRoute`, `SpellCaster` (sorts, recharges, ciblage)
+- `src/art/` : dessin procédural des textures : `towerArt` (tours + spécialisations), `enemyArt`, `soldierArt`, `heroArt` (héros + portraits), `worldMapArt` (carte du monde), `terrainArt`, `propArt` (décor, icônes, projectiles), `characterParts` (jambes, yeux), palette, clés de textures
+- `src/scenes/` : `BootScene` (génère les textures), `WorldMapScene` (choix du niveau), `HeroSelectScene` (choix du héros), `GameScene` (le niveau), `HudScene` (HUD + écran de fin)
+- `src/systems/` : logique sans visuel propre : `Battlefield` (ennemis, tours, renforts, volants, soins, divisions), `WaveManager`, `GameState`, `PathRoute`, `SpellCaster` (sorts, recharges, ciblage), `ProgressStore` (étoiles et dernier héros, `localStorage`)
 - `src/entities/` : objets du monde : `Enemy`, `Soldier`, `Hero` (déplacement, XP, compétence, réapparition), projectiles, `BuildSlot`, `towers/`
 - `src/ui/` : menu circulaire (construire, améliorer, spécialiser, vendre), info-bulles, portée, bouton de vague, barre de sorts, portrait et contrôle du héros, choix du drapeau de caserne, textes
 - `src/audio/SoundBoard.ts` : bruitages synthétisés en Web Audio (aucun fichier son), `soundBoard.play("nom")`, sourdine gardée dans `localStorage`
@@ -50,3 +50,4 @@ Lis ensuite, selon la tâche :
 - Les ennemis morts ne sont retirés que par `Battlefield.settleFallenEnemies` (c'est là que l'or et les vies bougent)
 - `HudScene` tourne en parallèle de `GameScene` et lui parle par callbacks + événements de `GameState`
 - Le temps de jeu est accéléré en multipliant `delta` dans `GameScene.update`. Tout ce qui compte le temps doit utiliser ce `deltaMs`, pas `scene.time`
+- L'`id` d'un niveau est la clé de sauvegarde des étoiles : le renommer fait perdre la progression des joueurs
