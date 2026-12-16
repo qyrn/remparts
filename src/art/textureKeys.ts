@@ -1,6 +1,7 @@
 import type {
   DecorKind,
   EnemyKind,
+  HeroId,
   ProjectileKind,
   SoldierLook,
   SpellId,
@@ -17,6 +18,9 @@ export const TEXTURE_KEYS = {
   towerSpecialization: (specializationId: string) => `tower-spec-${specializationId}`,
   meteor: "meteor",
   spellIcon: (spell: SpellId) => `spell-${spell}`,
+  heroFrame: (hero: HeroId, frame: number) => `hero-${hero}-${frame}`,
+  heroWalk: (hero: HeroId) => `hero-${hero}-walk`,
+  heroPortrait: (hero: HeroId) => `hero-${hero}-portrait`,
   projectile: (kind: ProjectileKind) => `projectile-${kind}`,
   decor: (kind: DecorKind) => `decor-${kind}`,
   buildSlot: "build-slot",

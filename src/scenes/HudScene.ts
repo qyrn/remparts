@@ -3,8 +3,10 @@ import { PALETTE } from "../art/palette";
 import { TEXTURE_KEYS } from "../art/textureKeys";
 import { soundBoard } from "../audio/SoundBoard";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "../config/balance";
+import type { Hero } from "../entities/Hero";
 import { GAME_EVENTS, type GameOutcome, type GameState } from "../systems/GameState";
 import type { SpellCaster } from "../systems/SpellCaster";
+import { HeroPortrait } from "../ui/HeroPortrait";
 import { SpellBar } from "../ui/SpellBar";
 import { TEXT_STYLES } from "../ui/textStyles";
 import { SCENE_KEYS } from "./sceneKeys";
@@ -14,13 +16,17 @@ export interface HudSceneData {
   totalWaves: number;
   onToggleSpeed: () => number;
   onRestart: () => void;
+  onChangeHero: () => void;
   spellCaster: SpellCaster;
+  hero: Hero;
+  onHeroPortraitClick: () => void;
 }
 
 const PLAQUE_HEIGHT = 46;
 
 export class HudScene extends Phaser.Scene {
   private spellBar: SpellBar | null = null;
+  private heroPortrait: HeroPortrait | null = null;
 
   constructor() {
     super(SCENE_KEYS.hud);
@@ -51,18 +57,20 @@ export class HudScene extends Phaser.Scene {
       waveText.setText(`Vague ${waveNumber}/${totalWaves}`),
     );
     gameState.once(GAME_EVENTS.gameOver, (outcome: GameOutcome) =>
-      this.showOutcome(outcome, gameState.starRating(), data.onRestart),
+      this.showOutcome(outcome, gameState.starRating(), data.onRestart, data.onChangeHero),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => gameState.removeAllListeners());
 
     this.createSpeedButton(data.onToggleSpeed);
     this.createSoundButton();
     this.spellBar = new SpellBar(this, data.spellCaster);
+    this.heroPortrait = new HeroPortrait(this, data.hero, data.onHeroPortraitClick);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => data.spellCaster.removeAllListeners());
   }
 
   update() {
     this.spellBar?.refresh();
+    this.heroPortrait?.refresh();
   }
 
   private drawPlaque(x: number, y: number, width: number) {
@@ -95,7 +103,12 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  private showOutcome(outcome: GameOutcome, stars: number, onRestart: () => void) {
+  private showOutcome(
+    outcome: GameOutcome,
+    stars: number,
+    onRestart: () => void,
+    onChangeHero: () => void,
+  ) {
     const centerX = WORLD_WIDTH / 2;
     const centerY = WORLD_HEIGHT / 2;
     const veil = this.add.rectangle(
@@ -142,7 +155,10 @@ export class HudScene extends Phaser.Scene {
         popIns.push(star);
       }
     }
-    popIns.push(this.createRestartButton(centerX, centerY + 100, onRestart));
+    popIns.push(
+      this.createButton(centerX - 120, centerY + 100, 200, "Rejouer", onRestart),
+      this.createButton(centerX + 130, centerY + 100, 240, "Changer de héros", onChangeHero),
+    );
     this.tweens.add({
       targets: popIns,
       scale: { from: 0.4, to: 1 },
@@ -153,16 +169,16 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  private createRestartButton(x: number, y: number, onRestart: () => void) {
+  private createButton(x: number, y: number, width: number, text: string, onClick: () => void) {
     const button = this.add.container(x, y);
     const background = this.add.graphics();
     background.fillStyle(PALETTE.parchment, 1);
-    background.fillRoundedRect(-90, -26, 180, 52, 10);
+    background.fillRoundedRect(-width / 2, -26, width, 52, 10);
     background.lineStyle(4, PALETTE.outline, 1);
-    background.strokeRoundedRect(-90, -26, 180, 52, 10);
-    const label = this.add.text(0, 0, "Rejouer", TEXT_STYLES.button).setOrigin(0.5);
-    const hitArea = this.add.zone(0, 0, 180, 52).setInteractive({ useHandCursor: true });
-    hitArea.on("pointerdown", onRestart);
+    background.strokeRoundedRect(-width / 2, -26, width, 52, 10);
+    const label = this.add.text(0, 0, text, TEXT_STYLES.button).setOrigin(0.5);
+    const hitArea = this.add.zone(0, 0, width, 52).setInteractive({ useHandCursor: true });
+    hitArea.on("pointerdown", onClick);
     button.add([background, label, hitArea]);
     return button;
   }

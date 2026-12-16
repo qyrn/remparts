@@ -24,14 +24,14 @@ export class SlotMenuController {
     private readonly gameState: GameState,
     private readonly menu: RingMenu,
     private readonly rallyPicker: RallyPicker,
-    private readonly isTargetingSpell: () => boolean,
+    private readonly isBusy: () => boolean,
   ) {
     gameState.on(GAME_EVENTS.goldChanged, () => this.menu.refresh());
     gameState.on(GAME_EVENTS.gameOver, () => this.close());
   }
 
   openFor(slot: BuildSlot) {
-    if (this.gameState.isOver || this.rallyPicker.isActive || this.isTargetingSpell()) {
+    if (this.gameState.isOver || this.rallyPicker.isActive || this.isBusy()) {
       return;
     }
     if (this.activeSlot === slot && this.menu.isOpen) {

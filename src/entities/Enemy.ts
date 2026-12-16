@@ -25,6 +25,7 @@ export class Enemy extends Phaser.GameObjects.Container {
   private healCooldownMs = 0;
   private slowRatio = 0;
   private slowRemainingMs = 0;
+  private stunRemainingMs = 0;
   private isFlashing = false;
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly healthBar: HealthBar;
@@ -150,6 +151,13 @@ export class Enemy extends Phaser.GameObjects.Container {
     this.refreshTint();
   }
 
+  applyStun(durationMs: number) {
+    if (this.isFlying) {
+      return;
+    }
+    this.stunRemainingMs = Math.max(this.stunRemainingMs, durationMs);
+  }
+
   consumeHealPulse(deltaMs: number): boolean {
     if (!this.definition.healAura || !this.isAlive) {
       return false;
@@ -167,6 +175,11 @@ export class Enemy extends Phaser.GameObjects.Container {
       return;
     }
     this.tickSlow(deltaMs);
+    if (this.stunRemainingMs > 0) {
+      this.stunRemainingMs -= deltaMs;
+      this.sprite.anims.pause();
+      return;
+    }
     if (this.isBlocked && this.blocker) {
       this.sprite.anims.pause();
       this.fightBlocker(this.blocker, deltaMs);

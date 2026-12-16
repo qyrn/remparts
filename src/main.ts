@@ -6,6 +6,7 @@ import { soundBoard } from "./audio/SoundBoard";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "./config/balance";
 import { BootScene } from "./scenes/BootScene";
 import { GameScene } from "./scenes/GameScene";
+import { HeroSelectScene } from "./scenes/HeroSelectScene";
 import { HudScene } from "./scenes/HudScene";
 
 declare global {
@@ -27,7 +28,7 @@ async function startGame() {
     height: WORLD_HEIGHT,
     backgroundColor: "#1d140d",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [BootScene, GameScene, HudScene],
+    scene: [BootScene, HeroSelectScene, GameScene, HudScene],
   });
   window.addEventListener("pointerdown", () => soundBoard.unlock());
   if (import.meta.env.DEV) {

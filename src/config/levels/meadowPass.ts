@@ -25,6 +25,7 @@ export const MEADOW_PASS: LevelDefinition = {
     ],
   ],
   waveCallPosition: { x: 40, y: 262 },
+  heroSpawn: { x: 330, y: 300 },
   buildSlots: [
     { x: 160, y: 250 },
     { x: 240, y: 90 },

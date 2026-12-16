@@ -1,14 +1,17 @@
 import Phaser from "phaser";
 import { SPRITE_ORIGIN, TEXTURE_KEYS } from "../art/textureKeys";
 import { GAME_SPEEDS } from "../config/balance";
+import { HEROES } from "../config/heroes";
 import { LEVELS } from "../config/levels";
 import { BuildSlot } from "../entities/BuildSlot";
+import { Hero } from "../entities/Hero";
 import { Battlefield } from "../systems/Battlefield";
 import { GameState } from "../systems/GameState";
 import { PathRoute } from "../systems/PathRoute";
 import { SpellCaster } from "../systems/SpellCaster";
 import { WaveManager } from "../systems/WaveManager";
-import type { LevelDefinition } from "../types/definitions";
+import type { HeroId, LevelDefinition } from "../types/definitions";
+import { HeroController } from "../ui/HeroController";
 import { RallyPicker } from "../ui/RallyPicker";
 import { RingMenu } from "../ui/RingMenu";
 import { SlotMenuController } from "../ui/SlotMenuController";
@@ -18,6 +21,7 @@ import { SCENE_KEYS } from "./sceneKeys";
 
 export interface GameSceneData {
   levelIndex: number;
+  heroId: HeroId;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -25,6 +29,7 @@ export class GameScene extends Phaser.Scene {
   private waveManager!: WaveManager;
   private waveCallButton!: WaveCallButton;
   private spellCaster!: SpellCaster;
+  private hero!: Hero;
   private speedIndex = 0;
 
   constructor() {
@@ -47,6 +52,8 @@ export class GameScene extends Phaser.Scene {
 
     this.input.mouse?.disableContextMenu();
     this.spellCaster = new SpellCaster(this, this.battlefield, gameState);
+    this.hero = new Hero(this, HEROES[data.heroId], level.heroSpawn, this.battlefield);
+    const heroController = new HeroController(this, this.hero);
     const rallyPicker = new RallyPicker(this, this.battlefield);
     const slotMenu = new SlotMenuController(
       this,
@@ -54,7 +61,7 @@ export class GameScene extends Phaser.Scene {
       gameState,
       new RingMenu(this),
       rallyPicker,
-      () => this.spellCaster.isTargeting,
+      () => this.spellCaster.isTargeting || heroController.isSelected,
     );
     for (const position of level.buildSlots) {
       new BuildSlot(this, position, (slot) => slotMenu.openFor(slot));
@@ -73,8 +80,11 @@ export class GameScene extends Phaser.Scene {
       gameState,
       totalWaves: this.waveManager.totalWaves,
       onToggleSpeed: () => this.toggleSpeed(),
-      onRestart: () => this.restartLevel(data.levelIndex),
+      onRestart: () => this.restartLevel(data),
+      onChangeHero: () => this.leaveTo(SCENE_KEYS.heroSelect, { levelIndex: data.levelIndex }),
       spellCaster: this.spellCaster,
+      hero: this.hero,
+      onHeroPortraitClick: () => heroController.toggleSelection(),
     };
     this.scene.launch(SCENE_KEYS.hud, hudData);
   }
@@ -84,6 +94,7 @@ export class GameScene extends Phaser.Scene {
     this.waveManager.update(scaledDelta);
     this.battlefield.update(scaledDelta);
     this.spellCaster.update(scaledDelta);
+    this.hero.update(scaledDelta);
     this.waveCallButton.refresh();
   }
 
@@ -98,11 +109,15 @@ export class GameScene extends Phaser.Scene {
     return this.currentSpeed;
   }
 
-  private restartLevel(levelIndex: number) {
+  private restartLevel(data: GameSceneData) {
+    this.leaveTo(SCENE_KEYS.game, data);
+  }
+
+  private leaveTo(sceneKey: string, data: object) {
     this.tweens.timeScale = 1;
     this.anims.globalTimeScale = 1;
     this.scene.stop(SCENE_KEYS.hud);
-    this.scene.restart({ levelIndex });
+    this.scene.start(sceneKey, data);
   }
 
   private placeDecor(level: LevelDefinition) {

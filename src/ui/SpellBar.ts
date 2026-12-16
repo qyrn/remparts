@@ -9,7 +9,7 @@ import { ParchmentTooltip } from "./ParchmentTooltip";
 import { TEXT_STYLES } from "./textStyles";
 
 const BUTTON_RADIUS = 32;
-const FIRST_BUTTON_X = 52;
+const FIRST_BUTTON_X = 160;
 const BUTTON_GAP = 84;
 const BUTTON_Y = WORLD_HEIGHT - 50;
 

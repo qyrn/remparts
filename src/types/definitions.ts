@@ -10,6 +10,8 @@ export type SoldierLook = "footman" | "militia" | "paladin" | "berserker";
 
 export type SpellId = "fireRain" | "callToArms";
 
+export type HeroId = "aldric" | "korga" | "sylene";
+
 export interface Point {
   x: number;
   y: number;
@@ -143,7 +145,42 @@ export interface LevelDefinition {
   lives: number;
   paths: readonly (readonly Point[])[];
   waveCallPosition: Point;
+  heroSpawn: Point;
   buildSlots: readonly Point[];
   decor: readonly DecorItem[];
   waves: readonly WaveDefinition[];
+}
+
+export type HeroAbility =
+  | { kind: "holyLight"; cooldownMs: number; radius: number; heal: number; damage: number }
+  | { kind: "warStomp"; cooldownMs: number; radius: number; damage: number; stunMs: number }
+  | {
+      kind: "frostNova";
+      cooldownMs: number;
+      radius: number;
+      damage: number;
+      slowRatio: number;
+      slowMs: number;
+    };
+
+export interface HeroDefinition {
+  id: HeroId;
+  name: string;
+  title: string;
+  description: string;
+  abilityName: string;
+  attackStyle: "melee" | "ranged";
+  hp: number;
+  armor: number;
+  damageMin: number;
+  damageMax: number;
+  damageType: DamageType;
+  attackIntervalMs: number;
+  attackRange: number;
+  speed: number;
+  regenPerSecond: number;
+  respawnMs: number;
+  hpPerLevel: number;
+  damagePerLevel: number;
+  ability: HeroAbility;
 }

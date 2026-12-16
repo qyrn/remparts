@@ -37,10 +37,10 @@ export function showLightning(scene: Phaser.Scene, from: Point, to: Point) {
   scene.tweens.add({ targets: bolt, alpha: 0, duration: 220, onComplete: () => bolt.destroy() });
 }
 
-export function showHealPulse(scene: Phaser.Scene, center: Point, radius: number) {
+export function showPulse(scene: Phaser.Scene, center: Point, radius: number, color: number) {
   const ring = scene.add
-    .ellipse(center.x, center.y, radius * 0.5, radius * 0.36, PALETTE.leafLight, 0.35)
-    .setStrokeStyle(2, PALETTE.leafLight, 0.9)
+    .ellipse(center.x, center.y, radius * 0.5, radius * 0.36, color, 0.35)
+    .setStrokeStyle(2, color, 0.9)
     .setDepth(3);
   scene.tweens.add({
     targets: ring,

@@ -1,8 +1,9 @@
 import type Phaser from "phaser";
+import { PALETTE } from "../art/palette";
 import { soundBoard } from "../audio/SoundBoard";
 import { ENEMIES } from "../config/enemies";
 import { showFloatingGold } from "../effects/combatEffects";
-import { showHealPulse, showLightning } from "../effects/lightning";
+import { showLightning, showPulse } from "../effects/lightning";
 import { Enemy } from "../entities/Enemy";
 import type { Soldier } from "../entities/Soldier";
 import type { Tower } from "../entities/towers/Tower";
@@ -166,7 +167,7 @@ export class Battlefield {
     if (!aura || !healer.consumeHealPulse(deltaMs)) {
       return;
     }
-    showHealPulse(this.scene, healer, aura.radius);
+    showPulse(this.scene, healer, aura.radius, PALETTE.leafLight);
     for (const ally of this.enemiesInRange(healer, aura.radius, true)) {
       ally.heal(aura.amount);
     }
