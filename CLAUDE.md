@@ -22,11 +22,11 @@ Lis ensuite, selon la tâche :
 - `src/config/balance.ts` : constantes globales (taille du monde, perspective, revente, vitesses)
 - `src/config/levels/` : un fichier par niveau + `index.ts` qui les liste
 - `src/types/definitions.ts` : types de toutes les données de config. `types/combat.ts` : interfaces de combat
-- `src/art/` : dessin procédural des textures (`*Art.ts`), palette, clés de textures
+- `src/art/` : dessin procédural des textures : `towerArt` (tours + spécialisations), `enemyArt`, `soldierArt`, `terrainArt`, `propArt` (décor, icônes, projectiles), `characterParts` (jambes, yeux), palette, clés de textures
 - `src/scenes/` : `BootScene` (génère les textures), `GameScene` (le niveau), `HudScene` (HUD + écran de fin)
-- `src/systems/` : logique sans visuel propre : `Battlefield`, `WaveManager`, `GameState`, `PathRoute`
+- `src/systems/` : logique sans visuel propre : `Battlefield` (ennemis, tours, renforts, volants, soins, divisions), `WaveManager`, `GameState`, `PathRoute`, `SpellCaster` (sorts, recharges, ciblage)
 - `src/entities/` : objets du monde : `Enemy`, `Soldier`, projectiles, `BuildSlot`, `towers/`
-- `src/ui/` : menu circulaire, info-bulles, portée, bouton de vague, textes
+- `src/ui/` : menu circulaire (construire, améliorer, spécialiser, vendre), info-bulles, portée, bouton de vague, barre de sorts, choix du drapeau de caserne, textes
 - `src/audio/SoundBoard.ts` : bruitages synthétisés en Web Audio (aucun fichier son), `soundBoard.play("nom")`, sourdine gardée dans `localStorage`
 - `src/effects/` : effets visuels éphémères (explosion, or gagné, étincelle)
 - `src/utils/` : géométrie (portée en perspective), aléatoire déterministe

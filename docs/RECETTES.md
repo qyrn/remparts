@@ -5,8 +5,8 @@ Chaque recette liste les fichiers à toucher, dans l'ordre. Après chaque recett
 ## Ajouter un ennemi
 
 1. `src/types/definitions.ts` : ajouter le nom à `EnemyKind` (ex. `"wolf"`)
-2. `src/config/enemies.ts` : ajouter l'entrée dans `ENEMIES` (pv, vitesse en px/s, armure 0 à 1, résistance magique 0 à 1, or gagné, vies retirées, dégâts de mêlée, `bodyRadius` qui place la barre de vie et le point d'impact)
-3. `src/art/characterArt.ts` : écrire `drawWolf(painter, frame)` (canevas 64x64, pieds en `FOOT_Y`, regard vers la droite, `frame` 0 ou 1 pour la marche) et l'ajouter à `ENEMY_PAINTERS`
+2. `src/config/enemies.ts` : ajouter l'entrée dans `ENEMIES` en partant de `...GROUND_WALKER` (pv, vitesse en px/s, armure 0 à 1, résistance magique 0 à 1, or gagné, vies retirées, dégâts de mêlée, `bodyRadius` qui place la barre de vie et le point d'impact). Capacités optionnelles : `isFlying: true` (ignoré par les soldats et les canons de base), `healAura` (soigne les alliés autour), `splitsInto` (se divise en mourant)
+3. `src/art/enemyArt.ts` : écrire `drawWolf(painter, frame)` (canevas 64x64, pieds en `FOOT_Y`, regard vers la droite, `frame` 0 ou 1 pour la marche) et l'ajouter à `ENEMY_PAINTERS`
 4. L'utiliser dans une vague d'un niveau (`enemy: "wolf"`)
 
 TypeScript signale tout oubli : `ENEMIES` et `ENEMY_PAINTERS` sont des `Record<EnemyKind, ...>`.
@@ -15,8 +15,19 @@ TypeScript signale tout oubli : `ENEMIES` et `ENEMY_PAINTERS` sont des `Record<E
 
 1. `src/types/definitions.ts` : ajouter le nom à `TowerKind`. Si elle tire un nouveau projectile, l'ajouter à `ProjectileKind`
 2. `src/config/towers.ts` : entrée `role: "attack"` dans `TOWERS` avec 3 niveaux (`levels`), et l'ajouter à `TOWER_ORDER` (ordre dans le menu circulaire, qui gère n'importe quel nombre de boutons)
-3. `src/art/towerArt.ts` : écrire `drawXxxTower(painter, levelIndex)` sur le canevas 96x112, base au sol en `BASE_Y`, commencer par `foundation(painter)`, et l'ajouter à `TOWER_PAINTERS`
-4. Nouveau projectile : vitesse dans `PROJECTILE_SPEED` (`balance.ts`), hauteur de tir dans `MUZZLE_HEIGHT` (`AttackTower.ts`), texture dans `propArt.ts` (`registerPropTextures`). S'il est guidé, ajouter le type à `HomingKind` dans `HomingProjectile.ts`
+3. `src/art/towerArt.ts` : écrire `drawXxxTower(painter, levelIndex)` sur le canevas 96x140 (le dessin est décalé de `HEADROOM` vers le bas pour laisser de la place aux toits), base au sol en `BASE_Y`, commencer par `foundation(painter)`, et l'ajouter à `TOWER_PAINTERS`
+4. Ajouter ses deux `specializations` (niveau 4) dans la config et leur dessin dans `SPECIALIZATION_PAINTERS` (`towerArt.ts`, clé = `id` de la spécialisation). Une spécialisation d'attaque peut avoir un effet à l'impact (`onHit` : `slow`, `chain`) et une compétence à recharge (`ability` : `volley`, `heavyShot`). Un nouvel effet = un nouveau cas dans `AttackTower.strike`, une nouvelle compétence = un nouveau cas dans `AttackTower.useAbility`
+5. Nouveau projectile : vitesse dans `PROJECTILE_SPEED` (`balance.ts`), hauteur de tir dans `MUZZLE_HEIGHT` (`AttackTower.ts`), texture dans `propArt.ts` (`registerPropTextures`). S'il est guidé, ajouter le type à `HomingKind` dans `HomingProjectile.ts`
+
+## Changer le look des soldats
+
+Chaque niveau de caserne a un `soldierLook` (`footman`, `militia`, `paladin`, `berserker`). Les tenues sont dans `OUTFITS` de `src/art/soldierArt.ts`. Ajouter un look : le nom dans `SoldierLook` (`definitions.ts`) puis une entrée dans `OUTFITS`.
+
+## Ajouter un sort
+
+1. `SpellId` dans `definitions.ts`, puis `SPELLS` et `SPELL_ORDER` dans `src/config/spells.ts` (les chiffres du sort vont dans une constante à côté, comme `FIRE_RAIN`)
+2. Icône 40x40 dans `propArt.ts` (`TEXTURE_KEYS.spellIcon`)
+3. L'effet dans `SpellCaster.cast` (`src/systems/SpellCaster.ts`). Le bouton apparaît tout seul dans la barre de sorts
 
 ## Ajouter une tour au comportement spécial
 
