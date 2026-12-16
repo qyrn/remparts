@@ -3,6 +3,8 @@ import type { LevelDefinition } from "../../types/definitions";
 export const MEADOW_PASS: LevelDefinition = {
   id: "meadow-pass",
   name: "Le col des Prés",
+  description: "Un petit col tranquille, parfait pour apprendre. Les gobelins arrivent par l'ouest",
+  mapPosition: { x: 270, y: 470 },
   startGold: 420,
   lives: 20,
   paths: [

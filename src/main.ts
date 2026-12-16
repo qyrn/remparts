@@ -8,6 +8,7 @@ import { BootScene } from "./scenes/BootScene";
 import { GameScene } from "./scenes/GameScene";
 import { HeroSelectScene } from "./scenes/HeroSelectScene";
 import { HudScene } from "./scenes/HudScene";
+import { WorldMapScene } from "./scenes/WorldMapScene";
 
 declare global {
   interface Window {
@@ -28,7 +29,7 @@ async function startGame() {
     height: WORLD_HEIGHT,
     backgroundColor: "#1d140d",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [BootScene, HeroSelectScene, GameScene, HudScene],
+    scene: [BootScene, WorldMapScene, HeroSelectScene, GameScene, HudScene],
   });
   window.addEventListener("pointerdown", () => soundBoard.unlock());
   if (import.meta.env.DEV) {

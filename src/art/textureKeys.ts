@@ -10,6 +10,7 @@ import type {
 
 export const TEXTURE_KEYS = {
   terrain: (levelId: string) => `terrain-${levelId}`,
+  worldMap: "world-map",
   tower: (kind: TowerKind, levelIndex: number) => `tower-${kind}-${levelIndex}`,
   enemyFrame: (kind: EnemyKind, frame: number) => `enemy-${kind}-${frame}`,
   enemyWalk: (kind: EnemyKind) => `enemy-${kind}-walk`,

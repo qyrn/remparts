@@ -141,6 +141,8 @@ export interface DecorItem {
 export interface LevelDefinition {
   id: string;
   name: string;
+  description: string;
+  mapPosition: Point;
   startGold: number;
   lives: number;
   paths: readonly (readonly Point[])[];

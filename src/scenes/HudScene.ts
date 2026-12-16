@@ -16,7 +16,7 @@ export interface HudSceneData {
   totalWaves: number;
   onToggleSpeed: () => number;
   onRestart: () => void;
-  onChangeHero: () => void;
+  onBackToMap: () => void;
   spellCaster: SpellCaster;
   hero: Hero;
   onHeroPortraitClick: () => void;
@@ -57,7 +57,7 @@ export class HudScene extends Phaser.Scene {
       waveText.setText(`Vague ${waveNumber}/${totalWaves}`),
     );
     gameState.once(GAME_EVENTS.gameOver, (outcome: GameOutcome) =>
-      this.showOutcome(outcome, gameState.starRating(), data.onRestart, data.onChangeHero),
+      this.showOutcome(outcome, gameState.starRating(), data.onRestart, data.onBackToMap),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => gameState.removeAllListeners());
 
@@ -107,7 +107,7 @@ export class HudScene extends Phaser.Scene {
     outcome: GameOutcome,
     stars: number,
     onRestart: () => void,
-    onChangeHero: () => void,
+    onBackToMap: () => void,
   ) {
     const centerX = WORLD_WIDTH / 2;
     const centerY = WORLD_HEIGHT / 2;
@@ -132,8 +132,8 @@ export class HudScene extends Phaser.Scene {
         centerX,
         centerY - 50,
         isVictory
-          ? "Bien joué, le col tient bon !"
-          : "Les gobelins ont pris le col… Revois tes défenses et retente !",
+          ? "Bien joué, la ligne a tenu !"
+          : "Ils sont passés… Revois tes défenses et retente !",
         TEXT_STYLES.bannerSubtitle,
       )
       .setOrigin(0.5);
@@ -157,7 +157,7 @@ export class HudScene extends Phaser.Scene {
     }
     popIns.push(
       this.createButton(centerX - 120, centerY + 100, 200, "Rejouer", onRestart),
-      this.createButton(centerX + 130, centerY + 100, 240, "Changer de héros", onChangeHero),
+      this.createButton(centerX + 130, centerY + 100, 240, "Carte du monde", onBackToMap),
     );
     this.tweens.add({
       targets: popIns,

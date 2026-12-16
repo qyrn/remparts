@@ -6,8 +6,9 @@ import { LEVELS } from "../config/levels";
 import { BuildSlot } from "../entities/BuildSlot";
 import { Hero } from "../entities/Hero";
 import { Battlefield } from "../systems/Battlefield";
-import { GameState } from "../systems/GameState";
+import { GAME_EVENTS, type GameOutcome, GameState } from "../systems/GameState";
 import { PathRoute } from "../systems/PathRoute";
+import { progressStore } from "../systems/ProgressStore";
 import { SpellCaster } from "../systems/SpellCaster";
 import { WaveManager } from "../systems/WaveManager";
 import type { HeroId, LevelDefinition } from "../types/definitions";
@@ -43,6 +44,11 @@ export class GameScene extends Phaser.Scene {
     }
     this.speedIndex = 0;
     const gameState = new GameState(level.startGold, level.lives);
+    gameState.once(GAME_EVENTS.gameOver, (outcome: GameOutcome) => {
+      if (outcome === "victory") {
+        progressStore.recordVictory(level.id, gameState.starRating());
+      }
+    });
     const routes = level.paths.map((points) => new PathRoute(points));
     this.battlefield = new Battlefield(this, routes, gameState);
     this.waveManager = new WaveManager(level.waves, this.battlefield, gameState);
@@ -81,7 +87,7 @@ export class GameScene extends Phaser.Scene {
       totalWaves: this.waveManager.totalWaves,
       onToggleSpeed: () => this.toggleSpeed(),
       onRestart: () => this.restartLevel(data),
-      onChangeHero: () => this.leaveTo(SCENE_KEYS.heroSelect, { levelIndex: data.levelIndex }),
+      onBackToMap: () => this.leaveTo(SCENE_KEYS.worldMap, {}),
       spellCaster: this.spellCaster,
       hero: this.hero,
       onHeroPortraitClick: () => heroController.toggleSelection(),
