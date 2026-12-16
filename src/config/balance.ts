@@ -1,0 +1,13 @@
+export const WORLD_WIDTH = 1280;
+export const WORLD_HEIGHT = 720;
+export const PERSPECTIVE_Y_SCALE = 0.72;
+export const SELL_REFUND_RATIO = 0.6;
+export const WAVE_COUNTDOWN_MS = 22000;
+export const EARLY_CALL_GOLD_PER_SECOND = 1;
+export const PATH_WIDTH = 58;
+export const SOLDIER_ENGAGE_RADIUS = 46;
+export const SOLDIER_SPEED = 70;
+export const PROJECTILE_SPEED = { arrow: 620, bolt: 420, shell: 0 } as const;
+export const SHELL_FLIGHT_MS = 900;
+export const STAR_THRESHOLDS = { threeStars: 0.9, twoStars: 0.5 } as const;
+export const GAME_SPEEDS = [1, 2] as const;

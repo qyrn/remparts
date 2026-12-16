@@ -1,0 +1,102 @@
+import Phaser from "phaser";
+import { SPRITE_ORIGIN, TEXTURE_KEYS } from "../art/textureKeys";
+import { GAME_SPEEDS } from "../config/balance";
+import { LEVELS } from "../config/levels";
+import { BuildSlot } from "../entities/BuildSlot";
+import { Battlefield } from "../systems/Battlefield";
+import { GameState } from "../systems/GameState";
+import { PathRoute } from "../systems/PathRoute";
+import { WaveManager } from "../systems/WaveManager";
+import type { LevelDefinition } from "../types/definitions";
+import { RingMenu } from "../ui/RingMenu";
+import { SlotMenuController } from "../ui/SlotMenuController";
+import { WaveCallButton } from "../ui/WaveCallButton";
+import type { HudSceneData } from "./HudScene";
+import { SCENE_KEYS } from "./sceneKeys";
+
+export interface GameSceneData {
+  levelIndex: number;
+}
+
+export class GameScene extends Phaser.Scene {
+  private battlefield!: Battlefield;
+  private waveManager!: WaveManager;
+  private waveCallButton!: WaveCallButton;
+  private speedIndex = 0;
+
+  constructor() {
+    super(SCENE_KEYS.game);
+  }
+
+  create(data: GameSceneData) {
+    const level = LEVELS[data.levelIndex];
+    if (!level) {
+      throw new Error(`Unknown level index ${data.levelIndex}`);
+    }
+    this.speedIndex = 0;
+    const gameState = new GameState(level.startGold, level.lives);
+    const routes = level.paths.map((points) => new PathRoute(points));
+    this.battlefield = new Battlefield(this, routes, gameState);
+    this.waveManager = new WaveManager(level.waves, this.battlefield, gameState);
+
+    this.add.image(0, 0, TEXTURE_KEYS.terrain(level.id)).setOrigin(0, 0).setDepth(0);
+    this.placeDecor(level);
+
+    const slotMenu = new SlotMenuController(this, this.battlefield, gameState, new RingMenu(this));
+    for (const position of level.buildSlots) {
+      new BuildSlot(this, position, (slot) => slotMenu.openFor(slot));
+    }
+    this.input.on(
+      Phaser.Input.Events.POINTER_DOWN,
+      (_pointer: Phaser.Input.Pointer, hitObjects: Phaser.GameObjects.GameObject[]) => {
+        if (hitObjects.length === 0) {
+          slotMenu.close();
+        }
+      },
+    );
+    this.waveCallButton = new WaveCallButton(this, level.waveCallPosition, this.waveManager);
+
+    const hudData: HudSceneData = {
+      gameState,
+      totalWaves: this.waveManager.totalWaves,
+      onToggleSpeed: () => this.toggleSpeed(),
+      onRestart: () => this.restartLevel(data.levelIndex),
+    };
+    this.scene.launch(SCENE_KEYS.hud, hudData);
+  }
+
+  update(_time: number, deltaMs: number) {
+    const scaledDelta = deltaMs * this.currentSpeed;
+    this.waveManager.update(scaledDelta);
+    this.battlefield.update(scaledDelta);
+    this.waveCallButton.refresh();
+  }
+
+  private get currentSpeed(): number {
+    return GAME_SPEEDS[this.speedIndex] ?? 1;
+  }
+
+  private toggleSpeed(): number {
+    this.speedIndex = (this.speedIndex + 1) % GAME_SPEEDS.length;
+    this.tweens.timeScale = this.currentSpeed;
+    this.anims.globalTimeScale = this.currentSpeed;
+    return this.currentSpeed;
+  }
+
+  private restartLevel(levelIndex: number) {
+    this.tweens.timeScale = 1;
+    this.anims.globalTimeScale = 1;
+    this.scene.stop(SCENE_KEYS.hud);
+    this.scene.restart({ levelIndex });
+  }
+
+  private placeDecor(level: LevelDefinition) {
+    for (const item of level.decor) {
+      this.add
+        .image(item.x, item.y, TEXTURE_KEYS.decor(item.kind))
+        .setOrigin(SPRITE_ORIGIN.decor.x, SPRITE_ORIGIN.decor.y)
+        .setScale(item.scale)
+        .setDepth(item.y);
+    }
+  }
+}

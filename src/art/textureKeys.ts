@@ -1,0 +1,26 @@
+import type { DecorKind, EnemyKind, ProjectileKind, TowerKind } from "../types/definitions";
+
+export const TEXTURE_KEYS = {
+  terrain: (levelId: string) => `terrain-${levelId}`,
+  tower: (kind: TowerKind, levelIndex: number) => `tower-${kind}-${levelIndex}`,
+  enemyFrame: (kind: EnemyKind, frame: number) => `enemy-${kind}-${frame}`,
+  enemyWalk: (kind: EnemyKind) => `enemy-${kind}-walk`,
+  soldierFrame: (frame: number) => `soldier-${frame}`,
+  soldierWalk: "soldier-walk",
+  projectile: (kind: ProjectileKind) => `projectile-${kind}`,
+  decor: (kind: DecorKind) => `decor-${kind}`,
+  buildSlot: "build-slot",
+  rallyFlag: "rally-flag",
+  coin: "icon-coin",
+  heart: "icon-heart",
+  skull: "icon-skull",
+  upgrade: "icon-upgrade",
+  sell: "icon-sell",
+  waveBanner: "wave-banner",
+} as const;
+
+export const SPRITE_ORIGIN = {
+  tower: { x: 0.5, y: 100 / 112 },
+  enemy: { x: 0.5, y: 0.9 },
+  decor: { x: 0.5, y: 0.92 },
+} as const;
