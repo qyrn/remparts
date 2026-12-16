@@ -1,0 +1,63 @@
+# Recettes
+
+Chaque recette liste les fichiers à toucher, dans l'ordre. Après chaque recette : `pnpm format && pnpm typecheck && pnpm lint`, puis vérifier en jouant (`pnpm dev`).
+
+## Ajouter un ennemi
+
+1. `src/types/definitions.ts` : ajouter le nom à `EnemyKind` (ex. `"wolf"`)
+2. `src/config/enemies.ts` : ajouter l'entrée dans `ENEMIES` (pv, vitesse en px/s, armure 0 à 1, résistance magique 0 à 1, or gagné, vies retirées, dégâts de mêlée, `bodyRadius` qui place la barre de vie et le point d'impact)
+3. `src/art/characterArt.ts` : écrire `drawWolf(painter, frame)` (canevas 64x64, pieds en `FOOT_Y`, regard vers la droite, `frame` 0 ou 1 pour la marche) et l'ajouter à `ENEMY_PAINTERS`
+4. L'utiliser dans une vague d'un niveau (`enemy: "wolf"`)
+
+TypeScript signale tout oubli : `ENEMIES` et `ENEMY_PAINTERS` sont des `Record<EnemyKind, ...>`.
+
+## Ajouter une tour d'attaque
+
+1. `src/types/definitions.ts` : ajouter le nom à `TowerKind`. Si elle tire un nouveau projectile, l'ajouter à `ProjectileKind`
+2. `src/config/towers.ts` : entrée `role: "attack"` dans `TOWERS` avec 3 niveaux (`levels`), et l'ajouter à `TOWER_ORDER` (ordre dans le menu circulaire, qui gère n'importe quel nombre de boutons)
+3. `src/art/towerArt.ts` : écrire `drawXxxTower(painter, levelIndex)` sur le canevas 96x112, base au sol en `BASE_Y`, commencer par `foundation(painter)`, et l'ajouter à `TOWER_PAINTERS`
+4. Nouveau projectile : vitesse dans `PROJECTILE_SPEED` (`balance.ts`), hauteur de tir dans `MUZZLE_HEIGHT` (`AttackTower.ts`), texture dans `propArt.ts` (`registerPropTextures`). S'il est guidé, ajouter le type à `HomingKind` dans `HomingProjectile.ts`
+
+## Ajouter une tour au comportement spécial
+
+Exemple : une tour qui ralentit.
+1. Créer `src/entities/towers/FrostTower.ts` qui étend `Tower` (implémenter `update` et `onUpgraded`)
+2. Ajouter un nouveau `role` dans `TowerDefinition` (`definitions.ts`) avec son type de niveau
+3. Brancher la création dans `createTower.ts` (un `if` par `role`)
+4. Si l'effet touche les ennemis (ralentissement, poison), ajouter la méthode dans `Enemy.ts` (ex. `applySlow(ratio, durationMs)`) et la consommer dans `Enemy.walk`
+
+## Ajouter un niveau
+
+1. Copier `src/config/levels/meadowPass.ts` vers un nouveau fichier, changer `id` (sert de graine pour l'herbe) et `name`
+2. `paths` : points en pixels monde (1280x720), premier et dernier point hors écran (ex. x = -40 ou 1320)
+3. `buildSlots` : à environ 70 px du centre du chemin, jamais dessus. Le HUD occupe le coin haut gauche (x < 430, y < 65) et le bouton de vitesse le coin haut droit
+4. `waveCallPosition` : près de l'entrée du chemin, dans l'écran
+5. `decor` : arbres et rochers hors chemin et hors emplacements
+6. L'ajouter à `LEVELS` dans `src/config/levels/index.ts`
+7. Pour le tester tout de suite : changer `levelIndex: 0` dans `BootScene.ts` (il n'y a pas encore d'écran de sélection)
+
+Astuce placement : lancer `pnpm dev`, puis dans la console `remparts.scene.getScene('game').input.on('pointerdown', p => console.log(Math.round(p.worldX), Math.round(p.worldY)))` et cliquer sur la carte pour relever des coordonnées.
+
+## Modifier les vagues
+
+Dans le fichier du niveau, `waves` est une liste. Chaque vague a des `groups` qui tournent en parallèle :
+- `delayMs` : départ du groupe après le début de la vague
+- `count` ennemis espacés de `intervalMs`
+- `pathIndex` : quel chemin (0 s'il n'y en a qu'un)
+
+Quand tout est apparu, le compte à rebours `WAVE_COUNTDOWN_MS` démarre. Le joueur peut lancer la suivante avant et gagne `EARLY_CALL_GOLD_PER_SECOND` par seconde restante.
+
+## Équilibrage
+
+Tout est dans `src/config/` : coûts et stats des tours, stats des ennemis, or et vies de départ par niveau, constantes globales dans `balance.ts` (revente à 60 %, seuils des étoiles, vitesses x1/x2). Ne jamais mettre un chiffre de gameplay dans une entité.
+
+## Changer un visuel
+
+1. Les couleurs viennent de `PALETTE` (`src/art/palette.ts`). Changer une couleur là la change partout
+2. Primitives dispo dans `drawHelpers.ts` : `polygon`, `ellipse`, `rect`, `cylinder` (volume rond en 3/4), `groundShadow`, `stoneCourses` (joints de pierre), `fillShape`, `strokeShape`
+3. Dessiner le contour avec les primitives (paramètre `outline` à `true` par défaut), ombrer le côté droit avec la teinte `*Dark`
+4. Remplacer par de vraies images plus tard : charger le PNG dans un `preload()` de `BootScene` avec la même clé que `TEXTURE_KEYS` et retirer l'appel `bakeTexture` correspondant. Le reste du code ne change pas
+
+## Ajouter un texte d'interface
+
+Style dans `TEXT_STYLES` (`src/ui/textStyles.ts`), police titre `FONTS.display`, police texte `FONTS.body`. Français, tutoiement, ton détendu, pas d'emoji.
