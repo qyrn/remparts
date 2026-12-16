@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { PALETTE } from "../art/palette";
 import { TEXTURE_KEYS } from "../art/textureKeys";
+import { ENEMIES } from "../config/enemies";
 import type { WaveManager } from "../systems/WaveManager";
 import type { Point } from "../types/definitions";
 import { ParchmentTooltip } from "./ParchmentTooltip";
@@ -75,9 +76,13 @@ export class WaveCallButton extends Phaser.GameObjects.Container {
   private showTooltip() {
     const isFirstWave = this.waveManager.currentWaveNumber === 0;
     const title = isFirstWave ? "Ils arrivent par ici" : "Vague suivante";
-    const body = isFirstWave
+    const lineup = [...this.waveManager.nextWaveComposition()]
+      .map(([kind, count]) => `${ENEMIES[kind].name} x${count}`)
+      .join(", ");
+    const callHint = isFirstWave
       ? "Clique pour lancer la première vague"
       : `Appelle-la maintenant et gagne ${this.waveManager.earlyCallBonus} pièces`;
+    const body = `${callHint}\nEn approche : ${lineup}`;
     this.tooltip.showAt({ x: this.x + 110, aboveY: this.y - 80, belowY: this.y + 10 }, title, body);
   }
 }

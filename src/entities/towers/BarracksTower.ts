@@ -11,6 +11,11 @@ const FORMATION: readonly Point[] = [
   { x: 18, y: 8 },
 ];
 
+function formationSpot(rallyPoint: Point, index: number): Point {
+  const offset = FORMATION[index % FORMATION.length] ?? { x: 0, y: 0 };
+  return { x: rallyPoint.x + offset.x, y: rallyPoint.y + offset.y };
+}
+
 export class BarracksTower extends Tower {
   private readonly soldiers: Soldier[] = [];
   private readonly rallyFlag: Phaser.GameObjects.Image;
@@ -29,10 +34,15 @@ export class BarracksTower extends Tower {
     this.rallyFlag.setDepth(rallyPoint.y - 20).setAlpha(0.85);
     const door = { x: position.x, y: position.y - 4 };
     for (let index = 0; index < this.stats.soldierCount; index += 1) {
-      const offset = FORMATION[index % FORMATION.length] ?? { x: 0, y: 0 };
-      const home = { x: rallyPoint.x + offset.x, y: rallyPoint.y + offset.y };
-      this.soldiers.push(new Soldier(scene, door, home, this.stats));
+      this.soldiers.push(new Soldier(scene, door, formationSpot(rallyPoint, index), this.stats));
     }
+  }
+
+  moveRally(rallyPoint: Point) {
+    this.rallyFlag.setPosition(rallyPoint.x, rallyPoint.y).setDepth(rallyPoint.y - 20);
+    this.soldiers.forEach((soldier, index) => {
+      soldier.setHome(formationSpot(rallyPoint, index));
+    });
   }
 
   private get stats(): BarracksTowerLevel {

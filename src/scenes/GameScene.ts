@@ -8,6 +8,7 @@ import { GameState } from "../systems/GameState";
 import { PathRoute } from "../systems/PathRoute";
 import { WaveManager } from "../systems/WaveManager";
 import type { LevelDefinition } from "../types/definitions";
+import { RallyPicker } from "../ui/RallyPicker";
 import { RingMenu } from "../ui/RingMenu";
 import { SlotMenuController } from "../ui/SlotMenuController";
 import { WaveCallButton } from "../ui/WaveCallButton";
@@ -42,7 +43,15 @@ export class GameScene extends Phaser.Scene {
     this.add.image(0, 0, TEXTURE_KEYS.terrain(level.id)).setOrigin(0, 0).setDepth(0);
     this.placeDecor(level);
 
-    const slotMenu = new SlotMenuController(this, this.battlefield, gameState, new RingMenu(this));
+    this.input.mouse?.disableContextMenu();
+    const rallyPicker = new RallyPicker(this, this.battlefield);
+    const slotMenu = new SlotMenuController(
+      this,
+      this.battlefield,
+      gameState,
+      new RingMenu(this),
+      rallyPicker,
+    );
     for (const position of level.buildSlots) {
       new BuildSlot(this, position, (slot) => slotMenu.openFor(slot));
     }

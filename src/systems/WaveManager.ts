@@ -1,3 +1,4 @@
+import { soundBoard } from "../audio/SoundBoard";
 import { EARLY_CALL_GOLD_PER_SECOND, WAVE_COUNTDOWN_MS } from "../config/balance";
 import type { EnemyKind, WaveDefinition } from "../types/definitions";
 import type { Battlefield } from "./Battlefield";
@@ -49,6 +50,14 @@ export class WaveManager {
     return Math.ceil(this.countdownRemainingMs / 1000) * EARLY_CALL_GOLD_PER_SECOND;
   }
 
+  nextWaveComposition(): ReadonlyMap<EnemyKind, number> {
+    const composition = new Map<EnemyKind, number>();
+    for (const group of this.waves[this.launchedWaves]?.groups ?? []) {
+      composition.set(group.enemy, (composition.get(group.enemy) ?? 0) + group.count);
+    }
+    return composition;
+  }
+
   callNextWave() {
     if (!this.canCallNextWave) {
       return;
@@ -91,6 +100,7 @@ export class WaveManager {
     }
     this.pendingSpawns.sort((first, second) => first.atMs - second.atMs);
     this.gameState.announceWave(this.launchedWaves, this.waves.length);
+    soundBoard.play("waveHorn");
   }
 
   private releaseDueSpawns() {

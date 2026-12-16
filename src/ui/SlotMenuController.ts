@@ -1,12 +1,15 @@
 import type Phaser from "phaser";
 import { TEXTURE_KEYS } from "../art/textureKeys";
+import { soundBoard } from "../audio/SoundBoard";
 import { TOWER_ORDER, TOWERS } from "../config/towers";
 import type { BuildSlot } from "../entities/BuildSlot";
+import { BarracksTower } from "../entities/towers/BarracksTower";
 import { createTower } from "../entities/towers/createTower";
 import type { Tower } from "../entities/towers/Tower";
 import type { Battlefield } from "../systems/Battlefield";
 import { GAME_EVENTS, type GameState } from "../systems/GameState";
 import type { TowerKind } from "../types/definitions";
+import type { RallyPicker } from "./RallyPicker";
 import type { RingMenu, RingMenuAction } from "./RingMenu";
 import { describeTowerLevel } from "./towerDescriptions";
 
@@ -20,13 +23,14 @@ export class SlotMenuController {
     private readonly battlefield: Battlefield,
     private readonly gameState: GameState,
     private readonly menu: RingMenu,
+    private readonly rallyPicker: RallyPicker,
   ) {
     gameState.on(GAME_EVENTS.goldChanged, () => this.menu.refresh());
     gameState.on(GAME_EVENTS.gameOver, () => this.close());
   }
 
   openFor(slot: BuildSlot) {
-    if (this.gameState.isOver) {
+    if (this.gameState.isOver || this.rallyPicker.isActive) {
       return;
     }
     if (this.activeSlot === slot && this.menu.isOpen) {
@@ -81,6 +85,21 @@ export class SlotMenuController {
         onSelect: () => this.upgrade(tower, upgradeCost),
       });
     }
+    if (tower instanceof BarracksTower) {
+      actions.push({
+        textureKey: TEXTURE_KEYS.rallyFlag,
+        iconScale: 0.9,
+        price: null,
+        title: "Déplacer le drapeau",
+        description: "Tes soldats iront se poster là où tu cliques",
+        previewRange: tower.range,
+        isAvailable: () => true,
+        onSelect: () => {
+          this.close();
+          this.rallyPicker.start(tower);
+        },
+      });
+    }
     actions.push({
       textureKey: TEXTURE_KEYS.sell,
       iconScale: 1.1,
@@ -100,6 +119,7 @@ export class SlotMenuController {
     }
     const tower = createTower(this.scene, kind, slot.position, this.battlefield);
     slot.placeTower(tower);
+    soundBoard.play("build");
     this.battlefield.addTower(tower);
     this.close();
   }
@@ -109,11 +129,13 @@ export class SlotMenuController {
       return;
     }
     tower.upgrade();
+    soundBoard.play("build");
     this.close();
   }
 
   private sell(slot: BuildSlot, tower: Tower) {
     this.gameState.earn(tower.sellValue);
+    soundBoard.play("sell");
     this.battlefield.removeTower(tower);
     slot.clearTower();
     this.close();
