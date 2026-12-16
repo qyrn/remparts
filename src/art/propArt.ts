@@ -218,6 +218,39 @@ function drawSell(painter: Painter) {
   painter.lineBetween(18, 15, 14, 19);
 }
 
+function drawSpeaker(painter: Painter) {
+  polygon(
+    painter,
+    [
+      { x: 4, y: 10 },
+      { x: 10, y: 10 },
+      { x: 17, y: 4 },
+      { x: 17, y: 24 },
+      { x: 10, y: 18 },
+      { x: 4, y: 18 },
+    ],
+    PALETTE.cloth,
+  );
+}
+
+function drawSoundOn(painter: Painter) {
+  drawSpeaker(painter);
+  painter.lineStyle(3, PALETTE.cloth, 1);
+  painter.beginPath();
+  painter.arc(18, 14, 6, -0.9, 0.9, false);
+  painter.strokePath();
+  painter.beginPath();
+  painter.arc(18, 14, 10, -0.9, 0.9, false);
+  painter.strokePath();
+}
+
+function drawSoundOff(painter: Painter) {
+  drawSpeaker(painter);
+  painter.lineStyle(3, PALETTE.heart, 1);
+  painter.lineBetween(20, 9, 27, 19);
+  painter.lineBetween(27, 9, 20, 19);
+}
+
 export function registerPropTextures(scene: Phaser.Scene) {
   for (const kind of Object.keys(DECOR_PAINTERS) as DecorKind[]) {
     bakeTexture(scene, TEXTURE_KEYS.decor(kind), DECOR_WIDTH, DECOR_HEIGHT, DECOR_PAINTERS[kind]);
@@ -233,4 +266,6 @@ export function registerPropTextures(scene: Phaser.Scene) {
   bakeTexture(scene, TEXTURE_KEYS.skull, 28, 28, drawSkull);
   bakeTexture(scene, TEXTURE_KEYS.upgrade, 28, 28, drawUpgrade);
   bakeTexture(scene, TEXTURE_KEYS.sell, 28, 28, drawSell);
+  bakeTexture(scene, TEXTURE_KEYS.soundOn, 30, 28, drawSoundOn);
+  bakeTexture(scene, TEXTURE_KEYS.soundOff, 30, 28, drawSoundOff);
 }

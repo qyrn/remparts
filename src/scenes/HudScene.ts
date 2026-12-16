@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { PALETTE } from "../art/palette";
 import { TEXTURE_KEYS } from "../art/textureKeys";
+import { soundBoard } from "../audio/SoundBoard";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "../config/balance";
 import { GAME_EVENTS, type GameOutcome, type GameState } from "../systems/GameState";
 import { TEXT_STYLES } from "../ui/textStyles";
@@ -50,6 +51,7 @@ export class HudScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => gameState.removeAllListeners());
 
     this.createSpeedButton(data.onToggleSpeed);
+    this.createSoundButton();
   }
 
   private drawPlaque(x: number, y: number, width: number) {
@@ -70,6 +72,18 @@ export class HudScene extends Phaser.Scene {
     hitArea.on("pointerdown", () => label.setText(`x${onToggleSpeed()}`));
   }
 
+  private createSoundButton() {
+    const x = WORLD_WIDTH - 156;
+    this.drawPlaque(x - 30, 12, 60);
+    const iconKey = () => (soundBoard.muted ? TEXTURE_KEYS.soundOff : TEXTURE_KEYS.soundOn);
+    const icon = this.add.image(x, 35, iconKey());
+    const hitArea = this.add.zone(x, 37, 60, PLAQUE_HEIGHT).setInteractive({ useHandCursor: true });
+    hitArea.on("pointerdown", () => {
+      soundBoard.toggleMuted();
+      icon.setTexture(iconKey());
+    });
+  }
+
   private showOutcome(outcome: GameOutcome, stars: number, onRestart: () => void) {
     const centerX = WORLD_WIDTH / 2;
     const centerY = WORLD_HEIGHT / 2;
@@ -85,6 +99,7 @@ export class HudScene extends Phaser.Scene {
     this.tweens.add({ targets: veil, fillAlpha: 0.6, duration: 400 });
 
     const isVictory = outcome === "victory";
+    soundBoard.play(isVictory ? "victory" : "defeat");
     const title = this.add
       .text(centerX, centerY - 110, isVictory ? "Victoire" : "Défaite", TEXT_STYLES.banner)
       .setOrigin(0.5);

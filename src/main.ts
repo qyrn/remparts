@@ -2,6 +2,7 @@ import "@fontsource/grenze-gotisch/700.css";
 import "@fontsource/alegreya-sans/700.css";
 import "@fontsource/alegreya-sans/800.css";
 import Phaser from "phaser";
+import { soundBoard } from "./audio/SoundBoard";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "./config/balance";
 import { BootScene } from "./scenes/BootScene";
 import { GameScene } from "./scenes/GameScene";
@@ -28,6 +29,7 @@ async function startGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [BootScene, GameScene, HudScene],
   });
+  window.addEventListener("pointerdown", () => soundBoard.unlock());
   if (import.meta.env.DEV) {
     window.remparts = game;
   }

@@ -1,6 +1,8 @@
 import type Phaser from "phaser";
+import { PALETTE } from "../../art/palette";
+import { soundBoard } from "../../audio/SoundBoard";
 import { SHELL_FLIGHT_MS } from "../../config/balance";
-import { showExplosion } from "../../effects/combatEffects";
+import { showExplosion, showMuzzleFlash } from "../../effects/combatEffects";
 import type { Battlefield } from "../../systems/Battlefield";
 import type {
   AttackTowerDefinition,
@@ -13,6 +15,14 @@ import type { Enemy } from "../Enemy";
 import { HomingProjectile } from "../HomingProjectile";
 import { Shell } from "../Shell";
 import { Tower } from "./Tower";
+
+const FIRE_SOUND = { arrow: "arrow", bolt: "bolt", shell: "cannon" } as const;
+
+const MUZZLE_FLASH_COLOR: Record<ProjectileKind, number> = {
+  arrow: PALETTE.cloth,
+  bolt: PALETTE.arcane,
+  shell: PALETTE.stoneLight,
+};
 
 const MUZZLE_HEIGHT: Record<ProjectileKind, number> = {
   arrow: 66,
@@ -58,12 +68,20 @@ export class AttackTower extends Tower {
   private fireAt(target: Enemy) {
     const { projectile, damageType } = this.attackDefinition;
     const muzzle = { x: this.position.x, y: this.position.y - MUZZLE_HEIGHT[projectile] };
+    soundBoard.play(FIRE_SOUND[projectile]);
+    showMuzzleFlash(
+      this.scene,
+      muzzle,
+      MUZZLE_FLASH_COLOR[projectile],
+      projectile === "arrow" ? 4 : 10,
+    );
     if (projectile === "shell") {
       const { splashRadius, damageMin, damageMax } = this.stats;
       const landing = target.predictPosition(SHELL_FLIGHT_MS);
       this.battlefield.addProjectile(
         new Shell(this.scene, muzzle, landing, (impact) => {
           showExplosion(this.scene, impact, splashRadius);
+          soundBoard.play("explosion");
           this.battlefield.damageArea(impact, splashRadius, damageMin, damageMax, damageType);
         }),
       );

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { SPRITE_ORIGIN, TEXTURE_KEYS } from "../art/textureKeys";
+import { soundBoard } from "../audio/SoundBoard";
 import { SOLDIER_ENGAGE_RADIUS, SOLDIER_SPEED } from "../config/balance";
 import type { MeleeOpponent } from "../types/combat";
 import type { BarracksTowerLevel, DamageType, Point } from "../types/definitions";
@@ -113,6 +114,7 @@ export class Soldier extends Phaser.GameObjects.Container implements MeleeOppone
       randomInteger(this.stats.soldierDamageMin, this.stats.soldierDamageMax),
       "physical",
     );
+    soundBoard.play("sword");
     this.scene.tweens.add({ targets: this.sprite, x: -side * 5, duration: 80, yoyo: true });
   }
 

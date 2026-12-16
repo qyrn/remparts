@@ -69,6 +69,24 @@ export function showExplosion(scene: Phaser.Scene, position: Point, radius: numb
   });
 }
 
+export function showMuzzleFlash(
+  scene: Phaser.Scene,
+  position: Point,
+  color: number,
+  radius: number,
+) {
+  const flash = scene.add.circle(position.x, position.y, radius, color, 0.9).setDepth(EFFECT_DEPTH);
+  scene.tweens.add({
+    targets: flash,
+    scale: 2.4,
+    alpha: 0,
+    y: position.y - radius,
+    duration: 260,
+    ease: "Quad.easeOut",
+    onComplete: () => flash.destroy(),
+  });
+}
+
 export function showHitSpark(scene: Phaser.Scene, position: Point, color: number) {
   const spark = scene.add.circle(position.x, position.y, 5, color, 1).setDepth(EFFECT_DEPTH);
   scene.tweens.add({

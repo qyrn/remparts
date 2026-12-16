@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { soundBoard } from "../audio/SoundBoard";
 import { ENEMIES } from "../config/enemies";
 import { showFloatingGold } from "../effects/combatEffects";
 import { Enemy } from "../entities/Enemy";
@@ -110,8 +111,10 @@ export class Battlefield {
         stillAlive.push(enemy);
       } else if (enemy.hasEscaped) {
         this.gameState.loseLives(enemy.definition.livesCost);
+        soundBoard.play("lifeLost");
       } else {
         this.gameState.earn(enemy.definition.bounty);
+        soundBoard.play("enemyDeath");
         showFloatingGold(this.scene, enemy, enemy.definition.bounty);
       }
     }

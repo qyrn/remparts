@@ -17,6 +17,8 @@ export const TEXTURE_KEYS = {
   upgrade: "icon-upgrade",
   sell: "icon-sell",
   waveBanner: "wave-banner",
+  soundOn: "icon-sound-on",
+  soundOff: "icon-sound-off",
 } as const;
 
 export const SPRITE_ORIGIN = {

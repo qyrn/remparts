@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { PALETTE } from "../art/palette";
 import { TEXTURE_KEYS } from "../art/textureKeys";
+import { soundBoard } from "../audio/SoundBoard";
 import type { Point } from "../types/definitions";
 import { ParchmentTooltip } from "./ParchmentTooltip";
 import { RangePreview } from "./RangePreview";
@@ -130,6 +131,7 @@ export class RingMenu {
       if (action.isAvailable()) {
         action.onSelect();
       } else {
+        soundBoard.play("denied");
         this.scene.tweens.add({ targets: button, x: x + 4, duration: 50, yoyo: true, repeat: 2 });
       }
     });
