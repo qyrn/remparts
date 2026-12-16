@@ -73,7 +73,7 @@ pnpm build       # build de prod dans dist/
 
 En dev, `window.remparts` donne accès au jeu depuis la console du navigateur.
 
-Pour une IA (ou un humain) qui reprend le projet, tout part de [`CLAUDE.md`](CLAUDE.md) (`AGENTS.md` pointe dessus) :
+Pour une IA (ou un humain) qui reprend le projet, tout part de [`AGENTS.md`](AGENTS.md), que lisent Codex, Cursor et les autres (`CLAUDE.md` l'importe pour Claude Code) :
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) : comment le jeu est découpé et comment une frame se déroule
 - [`docs/RECETTES.md`](docs/RECETTES.md) : ajouter un ennemi, une tour, un niveau, une vague
