@@ -29,6 +29,15 @@ Chaque niveau de caserne a un `soldierLook` (`footman`, `militia`, `paladin`, `b
 2. Icône 40x40 dans `propArt.ts` (`TEXTURE_KEYS.spellIcon`)
 3. L'effet dans `SpellCaster.cast` (`src/systems/SpellCaster.ts`). Le bouton apparaît tout seul dans la barre de sorts
 
+## Ajouter un héros
+
+1. `HeroId` dans `definitions.ts`, puis `HEROES` et `HERO_ORDER` dans `src/config/heroes.ts` (stats, gain par niveau, compétence)
+2. Son dessin dans `src/art/heroArt.ts` : une fonction `drawX(painter, frame)` ajoutée à `HERO_PAINTERS`. Le portrait rond et l'animation de marche sont générés tout seuls
+3. La carte du choix des héros apparaît toute seule. Une compétence d'un nouveau genre : un cas dans `HeroAbility` et dans `Hero.applyAbility`, plus une couleur dans `ABILITY_COLORS`
+4. Paliers d'XP communs à tous : `HERO_XP_THRESHOLDS`. L'XP gagnée = les dégâts infligés
+
+Le héros se pilote avec `HeroController` (clic sur lui ou son portrait, puis sur la carte). Les compétences partent toutes seules : au corps à corps autour du héros, à distance autour de sa cible.
+
 ## Ajouter une tour au comportement spécial
 
 Exemple : une tour qui ralentit.
@@ -42,7 +51,7 @@ Exemple : une tour qui ralentit.
 1. Copier `src/config/levels/meadowPass.ts` vers un nouveau fichier, changer `id` (sert de graine pour l'herbe) et `name`
 2. `paths` : points en pixels monde (1280x720), premier et dernier point hors écran (ex. x = -40 ou 1320)
 3. `buildSlots` : à environ 70 px du centre du chemin, jamais dessus. Le HUD occupe le coin haut gauche (x < 430, y < 65) et le bouton de vitesse le coin haut droit
-4. `waveCallPosition` : près de l'entrée du chemin, dans l'écran
+4. `waveCallPosition` : près de l'entrée du chemin, dans l'écran. `heroSpawn` : à côté du chemin, loin du bas gauche (portrait et sorts)
 5. `decor` : arbres et rochers hors chemin et hors emplacements
 6. L'ajouter à `LEVELS` dans `src/config/levels/index.ts`
 7. Pour le tester tout de suite : changer `levelIndex: 0` dans `BootScene.ts` (il n'y a pas encore d'écran de sélection)

@@ -3,7 +3,7 @@
 ## Démarrage
 
 1. `main.ts` attend le chargement des polices (Grenze Gotisch pour les titres, Alegreya Sans pour le reste), sinon Phaser mesure les textes avec la mauvaise police
-2. `BootScene` dessine toutes les textures une fois (`register*Textures`) puis lance `GameScene` avec `{ levelIndex: 0 }`
+2. `BootScene` dessine toutes les textures une fois (`register*Textures`) puis lance `HeroSelectScene` avec `{ levelIndex: 0 }`, qui lance `GameScene` avec `{ levelIndex, heroId }`
 3. `GameScene.create` construit le niveau et lance `HudScene` par-dessus avec un objet `HudSceneData`
 
 ## Qui possède quoi
@@ -29,7 +29,8 @@ HudScene (scène parallèle) : vies, or, vague, bouton de vitesse, écran Victoi
 1. `scaledDelta = delta * vitesse` (x1 ou x2)
 2. `waveManager.update` : fait apparaître les ennemis dus, gère le compte à rebours, déclare la victoire
 3. `battlefield.update` : tours (tir) puis projectiles (impact) puis ennemis (marche ou combat), puis `settleFallenEnemies` qui donne l'or des morts et retire les vies des fuyards
-4. `waveCallButton.refresh` : affichage du drapeau et de l'anneau de compte à rebours
+4. `spellCaster.update` puis `hero.update` : recharges des sorts, déplacement, combat et compétence du héros
+5. `waveCallButton.refresh` : affichage du drapeau et de l'anneau de compte à rebours
 
 Tout est piloté par `deltaMs`. Les tweens servent seulement au visuel (rebond, fondu), jamais à la logique, sauf la vitesse des tweens qui suit `tweens.timeScale`.
 
