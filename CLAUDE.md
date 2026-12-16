@@ -10,6 +10,7 @@ Lis ensuite, selon la tâche :
 ## Commandes
 
 - `pnpm install` puis `pnpm dev` : http://127.0.0.1:5180
+- En ligne : https://remparts-nine.vercel.app (Vercel, redéployé à chaque push sur `main`, ne jamais lancer `vercel deploy` en plus)
 - `pnpm typecheck` / `pnpm lint` / `pnpm format` (Biome) / `pnpm build`
 - Avant de rendre une tâche : `pnpm format && pnpm typecheck && pnpm lint && pnpm build`
 - Pas de tests auto : on vérifie en jouant. En dev, `window.remparts` donne le `Phaser.Game` (console : `remparts.scene.getScene('game')`)

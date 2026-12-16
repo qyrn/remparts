@@ -40,7 +40,9 @@ Tiens les six vagues et tu gagnes jusqu'à trois étoiles selon les vies qu'il t
 
 ## 📥 Installation
 
-Pas encore de version à télécharger, le jeu se lance depuis les sources. Il te faut Node.js et pnpm, puis dans le dossier du projet :
+Le plus simple, c'est de jouer direct en ligne sur https://remparts-nine.vercel.app, rien à installer. Le site se met à jour tout seul à chaque push sur `main`.
+
+Pour le lancer chez toi, il te faut Node.js et pnpm, puis dans le dossier du projet :
 
 ```bash
 pnpm install
