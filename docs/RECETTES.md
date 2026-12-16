@@ -61,3 +61,9 @@ Tout est dans `src/config/` : coûts et stats des tours, stats des ennemis, or e
 ## Ajouter un texte d'interface
 
 Style dans `TEXT_STYLES` (`src/ui/textStyles.ts`), police titre `FONTS.display`, police texte `FONTS.body`. Français, tutoiement, ton détendu, pas d'emoji.
+
+## Ajouter un bruitage
+
+1. `src/audio/SoundBoard.ts` : ajouter le nom à `SoundName` et sa recette dans `RECIPES` (des `tones` = oscillateurs avec fréquence de départ et d'arrivée, des `noises` = bruit filtré, chacun avec durée, volume et délai)
+2. L'appeler là où l'action se passe : `soundBoard.play("nom")`
+3. Le son ne démarre qu'après un premier clic du joueur (règle des navigateurs), c'est géré dans `main.ts`

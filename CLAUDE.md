@@ -27,6 +27,7 @@ Lis ensuite, selon la tâche :
 - `src/systems/` : logique sans visuel propre : `Battlefield`, `WaveManager`, `GameState`, `PathRoute`
 - `src/entities/` : objets du monde : `Enemy`, `Soldier`, projectiles, `BuildSlot`, `towers/`
 - `src/ui/` : menu circulaire, info-bulles, portée, bouton de vague, textes
+- `src/audio/SoundBoard.ts` : bruitages synthétisés en Web Audio (aucun fichier son), `soundBoard.play("nom")`, sourdine gardée dans `localStorage`
 - `src/effects/` : effets visuels éphémères (explosion, or gagné, étincelle)
 - `src/utils/` : géométrie (portée en perspective), aléatoire déterministe
 

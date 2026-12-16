@@ -1,26 +1,28 @@
 # Roadmap
 
-Ce qui existe : 1 niveau, 4 tours à 3 niveaux (archers, caserne, sanctum arcanique, canon nain), 3 ennemis (gobelin, orc cuirassé, ogre), 6 vagues, appel de vague en avance avec bonus, vente, vitesse x1/x2, victoire avec étoiles, défaite, rejouer.
+Ce qui existe : 1 niveau, 4 tours à 3 niveaux (archers, caserne, sanctum arcanique, canon nain), 3 ennemis (gobelin, orc cuirassé, ogre), 6 vagues, appel de vague en avance avec bonus et aperçu des ennemis, vente, drapeau de caserne déplaçable, bruitages avec sourdine, vitesse x1/x2, victoire avec étoiles, défaite, rejouer.
+
+Principe : on reprend tous les systèmes du genre (héros, sorts, spécialisations, carte du monde, améliorations, encyclopédie, défis), mais chaque contenu (tours, ennemis, persos, niveaux, noms, look) est original. On ne recopie aucun jeu existant.
 
 Ordre conseillé pour la suite, du plus simple au plus gros. Chaque point dit où brancher.
 
-## 1. Ralliement de la caserne
+## 1. Musique
 
-Clic sur une caserne puis sur le chemin pour déplacer le drapeau.
-- Ajouter une action "Déplacer le drapeau" dans `SlotMenuController.towerActions` quand `tower` est une `BarracksTower`
-- Passer `GameScene` dans un mode "choisir un point" (le prochain clic sur le chemin, dans la portée de la caserne)
-- `BarracksTower` : méthode `moveRally(point)` qui déplace `rallyFlag` et appelle `soldier.setHome` avec la formation
+Boucle d'ambiance par région. Soit des fichiers dans `public/audio/` chargés dans un `preload()` de `BootScene`, soit un séquenceur Web Audio dans `src/audio/`, à côté de `SoundBoard`. Respecter la sourdine de `soundBoard.muted`.
 
-## 2. Sons
+## 2. Spécialisations au niveau 4
 
-- Fichiers dans `public/audio/`, chargés dans un `preload()` de `BootScene`
-- Un module `src/systems/SoundBoard.ts` avec des méthodes nommées (`playArrow`, `playExplosion`) appelées depuis les entités
-- Respecter la vitesse x2 avec `sound.setRate`
+Chaque tour choisit entre deux versions au niveau 4, chacune avec une compétence achetable.
+- `TowerDefinition` gagne `specializations` (deux entrées avec leurs niveaux et compétences)
+- `SlotMenuController.towerActions` propose les deux choix quand la tour est au niveau 3
+- Les compétences vivent dans `src/entities/towers/abilities/`, une classe par compétence
 
-## 3. Ennemis volants
+## 3. Ennemis à capacités
 
-- `EnemyDefinition.isFlying` : ignoré par les soldats (`Soldier.findTarget`) et par l'obus (`Battlefield.damageArea` avec un filtre)
-- Dessin avec des ailes et une ombre détachée du corps
+Volants, soigneurs, boucliers, qui se divisent en mourant.
+- `EnemyDefinition` gagne des champs optionnels (`isFlying`, `healAura`, ...)
+- Les volants sont ignorés par les soldats (`Soldier.findTarget`) et par l'obus (`Battlefield.damageArea`)
+- Dessin des volants avec des ailes et une ombre détachée du corps
 
 ## 4. Sorts du joueur
 
